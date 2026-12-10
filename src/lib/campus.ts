@@ -107,3 +107,10 @@ export interface NotificationView {
   body: string;
   createdAt: string;
 }
+
+export interface CampusStats {
+  waiting: number;
+  returned: number;
+  matches: number;
+  blocked: number;
+}

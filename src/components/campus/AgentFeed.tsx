@@ -1,7 +1,10 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { Activity, Eye, Handshake, Radar, ShieldCheck, type LucideIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Activity, Eye, Handshake, Radar, RotateCcw, ShieldCheck, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
+import { resetMyDemo } from "@/lib/campus.functions";
 import { agentLogsQuery } from "@/lib/campus.queries";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +22,24 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   error: { label: "BLOCKED", cls: "border-agent-verifier/60 text-agent-verifier" },
 };
 
-export function AgentFeed() {
+function LogTime({ iso }: { iso: string }) {
+  const [text, setText] = useState("");
+  useEffect(() => setText(new Date(iso).toLocaleTimeString([], { hour12: false })), [iso]);
+  return <span className="shrink-0 text-[10px] text-feed-muted">{text}</span>;
+}
+
+export function AgentFeed({ clientId }: { clientId: string | null }) {
+  const qc = useQueryClient();
+  const reset = useServerFn(resetMyDemo);
+  const resetting = useMutation({
+    mutationFn: reset,
+    onSuccess: (res) => {
+      if (!res.ok) return void toast.error(res.error);
+      toast.success("Demo reset. Your reports and alerts were cleared.");
+      for (const key of ["my-cases", "found-items", "agent-logs", "stats"]) void qc.invalidateQueries({ queryKey: [key] });
+    },
+    onError: () => toast.error("Could not reset the demo. Please try again."),
+  });
   const { data: logs } = useSuspenseQuery(agentLogsQuery);
   const scroller = useRef<HTMLDivElement>(null);
   const last = logs[logs.length - 1];
@@ -44,6 +64,15 @@ export function AgentFeed() {
           <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-feed-muted">
             <span className="size-1.5 animate-pulse rounded-full bg-agent-coordinator" />
             live
+            <button
+              type="button"
+              disabled={!clientId || resetting.isPending}
+              onClick={() => clientId && resetting.mutate({ data: { clientId } })}
+              className="ml-2 flex items-center gap-1 rounded border border-feed-border px-1.5 py-1 normal-case tracking-normal text-feed-foreground transition-colors hover:bg-feed-foreground/10 disabled:opacity-50"
+            >
+              <RotateCcw className={cn("size-3", resetting.isPending && "animate-spin")} aria-hidden />
+              Reset my demo
+            </button>
           </span>
         </div>
         <ol className="mt-3 grid grid-cols-4 gap-1.5">
@@ -81,6 +110,7 @@ export function AgentFeed() {
                 <div className="flex items-center gap-2">
                   <span className={cn("size-1.5 shrink-0 rounded-full", agent?.bg ?? "bg-feed-muted")} />
                   <span className={cn("font-medium", agent?.text ?? "text-feed-foreground")}>[{l.agent}]</span>
+                  <LogTime iso={l.createdAt} />
                   <span className={cn("ml-auto shrink-0 rounded border px-1 py-px text-[9px] tracking-wider", st?.cls)}>
                     {st?.label}
                   </span>
@@ -89,6 +119,14 @@ export function AgentFeed() {
               </div>
             );
           })
+        )}
+        {activeAgent && (
+          <p className="flex items-center gap-1.5 pl-3.5 font-mono text-[11px] text-feed-muted" aria-hidden>
+            <span className="size-1 animate-bounce rounded-full bg-feed-muted" />
+            <span className="size-1 animate-bounce rounded-full bg-feed-muted [animation-delay:120ms]" />
+            <span className="size-1 animate-bounce rounded-full bg-feed-muted [animation-delay:240ms]" />
+            {activeAgent} is working
+          </p>
         )}
       </div>
     </aside>

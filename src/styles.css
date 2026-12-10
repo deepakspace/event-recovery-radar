@@ -73,6 +73,9 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-primary-glow: var(--primary-glow);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
   --color-feed: var(--feed);
   --color-feed-foreground: var(--feed-foreground);
   --color-feed-muted: var(--feed-muted);
@@ -119,6 +122,13 @@
   --agent-verifier: oklch(0.74 0.17 340);
   --agent-coordinator: oklch(0.78 0.17 155);
   --gradient-brand: linear-gradient(135deg, var(--primary), var(--primary-glow));
+  --hero: oklch(0.27 0.11 275);
+  --hero-foreground: oklch(0.975 0.012 85);
+  --hero-muted: oklch(0.85 0.04 280);
+  --gradient-hero:
+    radial-gradient(60rem 28rem at 110% -20%, oklch(0.62 0.2 300 / 55%), transparent 60%),
+    radial-gradient(40rem 22rem at -10% 120%, oklch(0.83 0.16 82 / 28%), transparent 60%),
+    linear-gradient(135deg, oklch(0.25 0.1 270), oklch(0.36 0.17 280));
   --shadow-card: 0 1px 0 oklch(0.2 0.035 265 / 6%), 0 12px 32px -18px oklch(0.2 0.035 265 / 35%);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -192,6 +202,11 @@
 
 @utility bg-brand-gradient {
   background-image: var(--gradient-brand);
+}
+
+@utility bg-hero-gradient {
+  background-color: var(--hero);
+  background-image: var(--gradient-hero);
 }
 
 @utility shadow-card {

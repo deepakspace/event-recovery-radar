@@ -14,6 +14,7 @@ import {
   isSurfacedMatch,
   nextMatchStatus,
   type AgentLog,
+  type CampusStats,
   type AgentName,
   type Handover,
   type LogStatus,
@@ -721,4 +722,39 @@ export async function myCases(clientId: string): Promise<{ matches: MatchView[];
       createdAt: n.created_at,
     })),
   };
+}
+
+// ---------- stats and demo reset ----------
+
+export async function campusStats(): Promise<CampusStats> {
+  const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
+  const head = { count: "exact", head: true } as const;
+  const [waiting, returned, matches, blocked] = await Promise.all([
+    count(supabaseAdmin.from("found_items").select("id", head).eq("status", "available")),
+    count(supabaseAdmin.from("found_items").select("id", head).eq("status", "claimed")),
+    count(supabaseAdmin.from("matches").select("id", head)),
+    count(supabaseAdmin.from("matches").select("id", head).gt("attempts", 0).neq("status", "verified")),
+  ]);
+  return { waiting, returned, matches, blocked };
+}
+
+/** Undo only this visitor's activity so the demo can be replayed; other visitors are untouched. */
+export async function resetVisitor(clientId: string) {
+  const { data: reports } = await supabaseAdmin.from("lost_reports").select("id").eq("client_id", clientId);
+  const reportIds = (reports ?? []).map((r) => r.id);
+  if (reportIds.length > 0) {
+    const { data: won } = await supabaseAdmin.from("matches").select("found_item_id").in("lost_report_id", reportIds).eq("status", "verified");
+    const itemIds = (won ?? []).map((m) => m.found_item_id);
+    if (itemIds.length > 0) await supabaseAdmin.from("found_items").update({ status: "available" }).in("id", itemIds);
+    await supabaseAdmin.from("lost_reports").delete().in("id", reportIds);
+  }
+  const { data: mine } = await supabaseAdmin.from("found_item_secrets").select("found_item_id, photo_ref").eq("finder_client_id", clientId);
+  if (mine && mine.length > 0) {
+    const refs = mine.map((m) => m.photo_ref).filter((r): r is string => !!r);
+    if (refs.length > 0) await supabaseAdmin.storage.from(BUCKET).remove(refs);
+    await supabaseAdmin.from("found_items").delete().in("id", mine.map((m) => m.found_item_id));
+  }
+  await supabaseAdmin.from("notifications").delete().eq("client_id", clientId);
+  await log("Coordinator Agent", "Demo reset for one visitor: their reports, submissions and alerts were cleared.", "warn");
+  return { cleared: reportIds.length + (mine?.length ?? 0) };
 }

@@ -37,3 +37,5 @@ use the editor.
 - There is no sign-in: visitors are identified by a random id kept in the browser (`useClientId`), and server functions scope reports, matches and alerts to it. Why: zero-friction hackathon demo.
 - Agent log messages are publicly readable; never put hidden details or answers in them. Why: the feed is shown to everyone.
 - Model calls use `@lovable.dev/ai-gateway` streaming with JSON-schema output, validated with zod. Why: buffered calls can outlast request timeouts.
+- "Reset my demo" (`resetVisitor`) only undoes the calling visitor's own reports, submissions, alerts and claims; never add a reset that touches other visitors' data. Why: the endpoint is public.
+- Found-item search and filters live in the `/` route's URL search params (`q`, `place`, `type`), all optional. Why: shareable, survives reload.

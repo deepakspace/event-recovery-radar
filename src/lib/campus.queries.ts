@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { getAgentLogs, getFoundItems, getMyCases } from "./campus.functions";
+import { getAgentLogs, getFoundItems, getMyCases, getStats } from "./campus.functions";
 
 export const foundItemsQuery = queryOptions({
   queryKey: ["found-items"],
@@ -20,3 +20,9 @@ export const myCasesQuery = (clientId: string) =>
     queryFn: () => getMyCases({ data: { clientId } }),
     refetchInterval: 5000,
   });
+
+export const statsQuery = queryOptions({
+  queryKey: ["stats"],
+  queryFn: () => getStats(),
+  refetchInterval: 5000,
+});

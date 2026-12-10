@@ -1,7 +1,8 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Clock, Lock, MapPin, Search } from "lucide-react";
+import { Clock, Eye, Handshake, Lock, MapPin, Radar, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
+import { z } from "zod";
 
 import { AgentFeed } from "@/components/campus/AgentFeed";
 import { CategoryIcon, TimeAgo } from "@/components/campus/bits";
@@ -10,15 +11,32 @@ import { NotificationsBell } from "@/components/campus/NotificationsBell";
 import { FoundForm, LostForm } from "@/components/campus/ReportForms";
 import { VerifyDialog } from "@/components/campus/VerifyDialog";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LOCATIONS, type PublicFoundItem } from "@/lib/campus";
 import { useClientId } from "@/hooks/use-client-id";
-import { agentLogsQuery, foundItemsQuery, myCasesQuery } from "@/lib/campus.queries";
+import { agentLogsQuery, foundItemsQuery, myCasesQuery, statsQuery } from "@/lib/campus.queries";
 
 const TITLE = "CampusTrace AI — Lost & Found Detective";
 const DESCRIPTION =
   "Report a lost or found item on campus. Four AI agents match it, verify the real owner with secret questions and arrange a safe handover.";
 
+const searchSchema = z.object({
+  q: z.string().optional(),
+  place: z.string().optional(),
+  type: z.string().optional(),
+});
+
+const STEPS = [
+  { icon: Eye, name: "Vision", text: "Reads the photo", cls: "text-agent-vision" },
+  { icon: Radar, name: "Matcher", text: "Scores every item", cls: "text-agent-matcher" },
+  { icon: ShieldCheck, name: "Verifier", text: "Asks secret questions", cls: "text-agent-verifier" },
+  { icon: Handshake, name: "Coordinator", text: "Plans the handover", cls: "text-agent-coordinator" },
+] as const;
+
 export const Route = createFileRoute("/")({
+  validateSearch: searchSchema,
   head: () => ({
     meta: [
       { title: TITLE },
@@ -33,6 +51,7 @@ export const Route = createFileRoute("/")({
     await Promise.all([
       context.queryClient.ensureQueryData(foundItemsQuery),
       context.queryClient.ensureQueryData(agentLogsQuery),
+      context.queryClient.ensureQueryData(statsQuery),
     ]);
   },
   component: Index,
@@ -47,6 +66,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const clientId = useClientId();
   const { data: items } = useSuspenseQuery(foundItemsQuery);
+  const { data: stats } = useSuspenseQuery(statsQuery);
   const cases = useQuery({ ...myCasesQuery(clientId ?? ""), enabled: clientId !== null });
   const [verifyId, setVerifyId] = useState<string | null>(null);
 
@@ -73,19 +93,51 @@ function Index() {
 
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-8">
-          <section>
-            <h1 className="text-3xl font-bold sm:text-4xl">Lost it? Found it? Let the agents connect the dots.</h1>
-            <p className="mt-2 max-w-2xl text-muted-foreground">
+          <section className="overflow-hidden rounded-3xl bg-hero-gradient p-6 text-hero-foreground shadow-card sm:p-8">
+            <p className="inline-flex items-center gap-2 rounded-full border border-hero-foreground/20 bg-hero-foreground/10 px-3 py-1 text-xs font-medium">
+              <span className="size-1.5 rounded-full bg-accent" /> 4 AI agents on duty
+            </p>
+            <h1 className="mt-4 max-w-2xl text-3xl font-bold sm:text-4xl">
+              Lost it? Found it? <span className="text-accent">Let the agents connect the dots.</span>
+            </h1>
+            <p className="mt-3 max-w-2xl text-hero-muted">
               Upload a photo or describe the item. Our agents read it, match it against every report, quiz the claimant with secret questions and set up a safe handover.
             </p>
+            <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {STEPS.map((s, i) => (
+                <li key={s.name} className="rounded-xl border border-hero-foreground/15 bg-hero-foreground/5 p-3">
+                  <s.icon className={`size-5 ${s.cls}`} aria-hidden />
+                  <p className="mt-2 text-sm font-semibold">
+                    {i + 1}. {s.name}
+                  </p>
+                  <p className="text-xs text-hero-muted">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section aria-label="Live numbers">
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                { label: "Waiting for owner", value: stats.waiting },
+                { label: "Returned", value: stats.returned },
+                { label: "Matches found", value: stats.matches },
+                { label: "Suspicious claims blocked", value: stats.blocked },
+              ].map((s) => (
+                <div key={s.label} className="rounded-xl border border-border bg-card px-4 py-3 shadow-card">
+                  <dd className="font-display text-2xl font-bold text-primary">{s.value}</dd>
+                  <dt className="text-xs text-muted-foreground">{s.label}</dt>
+                </div>
+              ))}
+            </dl>
           </section>
 
           <Tabs defaultValue="lost">
-            <TabsList className="grid h-12 w-full grid-cols-2">
-              <TabsTrigger value="lost" className="h-10 text-sm font-semibold">
+            <TabsList className="grid h-14 w-full grid-cols-2 rounded-2xl bg-secondary p-1.5">
+              <TabsTrigger value="lost" className="h-11 rounded-xl text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 I Lost Something
               </TabsTrigger>
-              <TabsTrigger value="found" className="h-10 text-sm font-semibold">
+              <TabsTrigger value="found" className="h-11 rounded-xl text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 I Found Something
               </TabsTrigger>
             </TabsList>
@@ -111,48 +163,120 @@ function Index() {
             </TabsContent>
           </Tabs>
 
-          <section aria-labelledby="found-heading">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <h2 id="found-heading" className="text-xl font-semibold">
-                Recently found on campus
-              </h2>
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Lock className="size-3.5" aria-hidden /> Photos and identifying details stay sealed
-              </p>
-            </div>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {items.map((it) => (
-                <li key={it.id} className="rounded-2xl border border-border bg-card p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-primary">
-                      <CategoryIcon category={it.category} className="size-5" />
-                    </span>
-                    <Badge variant={it.status === "available" ? "outline" : "secondary"}>
-                      {it.status === "available" ? "Waiting for owner" : "Returned"}
-                    </Badge>
-                  </div>
-                  <h3 className="mt-3 truncate font-semibold">{it.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{it.publicDescription}</p>
-                  <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="size-3.5" aria-hidden /> {it.location}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="size-3.5" aria-hidden /> <TimeAgo iso={it.foundAt} />
-                    </span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <FoundBrowser items={items} />
         </div>
 
         <div className="lg:sticky lg:top-[5.25rem] lg:self-start">
-          <AgentFeed />
+          <AgentFeed clientId={clientId} />
         </div>
       </main>
 
       {verifying && clientId && <VerifyDialog key={verifying.matchId} match={verifying} clientId={clientId} onClose={() => setVerifyId(null)} />}
     </div>
+  );
+}
+
+const ALL = "all";
+
+function FoundBrowser({ items }: { items: PublicFoundItem[] }) {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const q = search.q ?? "";
+  const types = [...new Set(items.map((i) => i.category))].sort();
+
+  function setFilter(key: "q" | "place" | "type", value: string) {
+    void navigate({
+      to: ".",
+      replace: true,
+      resetScroll: false,
+      search: (prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return value && value !== ALL ? { ...next, [key]: value } : next;
+      },
+    });
+  }
+
+  const needle = q.trim().toLowerCase();
+  const shown = items.filter(
+    (it) =>
+      (!search.place || it.location === search.place) &&
+      (!search.type || it.category === search.type) &&
+      (!needle || `${it.title} ${it.publicDescription} ${it.category} ${it.brand ?? ""} ${it.location}`.toLowerCase().includes(needle)),
+  );
+
+  return (
+    <section aria-labelledby="found-heading">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 id="found-heading" className="text-xl font-semibold">
+          Recently found on campus
+        </h2>
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Lock className="size-3.5" aria-hidden /> Photos and identifying details stay sealed
+        </p>
+      </div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input value={q} onChange={(e) => setFilter("q", e.target.value)} placeholder="Search found items" aria-label="Search found items" className="bg-card pl-9" />
+        </div>
+        <Select value={search.place ?? ALL} onValueChange={(v) => setFilter("place", v)}>
+          <SelectTrigger aria-label="Filter by place" className="bg-card">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>All places</SelectItem>
+            {LOCATIONS.map((l) => (
+              <SelectItem key={l} value={l}>
+                {l}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={search.type ?? ALL} onValueChange={(v) => setFilter("type", v)}>
+          <SelectTrigger aria-label="Filter by type" className="bg-card">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>All types</SelectItem>
+            {types.map((t) => (
+              <SelectItem key={t} value={t}>
+                {t}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      {shown.length === 0 ? (
+        <p className="mt-4 rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+          No found items match these filters.
+        </p>
+      ) : (
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((it) => (
+            <li key={it.id} className="rounded-2xl border border-border bg-card p-4 transition-shadow hover:shadow-card">
+              <div className="flex items-start justify-between gap-2">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <CategoryIcon category={it.category} className="size-5" />
+                </span>
+                <Badge variant="outline" className={it.status === "available" ? "border-accent bg-accent/20 text-accent-foreground" : "border-success/40 bg-success/10 text-success"}>
+                  {it.status === "available" ? "Waiting for owner" : "Returned"}
+                </Badge>
+              </div>
+              <h3 className="mt-3 truncate font-semibold">{it.title}</h3>
+              <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{it.publicDescription}</p>
+              <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1">
+                  <MapPin className="size-3.5" aria-hidden /> {it.location}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Clock className="size-3.5" aria-hidden /> <TimeAgo iso={it.foundAt} />
+                </span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

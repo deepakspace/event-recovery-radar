@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Camera, Loader2, Lock, SearchX, Sparkles, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Camera, ImagePlus, Loader2, Lock, SearchX, Sparkles, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -16,28 +16,24 @@ import { fileToJpegDataUrl } from "@/lib/image";
 import { toLocalInputValue } from "./bits";
 
 function PhotoPicker({ value, onChange, required }: { value: string | null; onChange: (v: string | null) => void; required: boolean }) {
-  const input = useRef<HTMLInputElement>(null);
+  const gallery = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
   const id = useId();
+  async function pick(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      onChange(await fileToJpegDataUrl(file));
+    } catch {
+      toast.error("That photo could not be read. Please try another image.");
+    }
+  }
   return (
     <div>
       <Label htmlFor={id}>Photo {required ? "" : "(optional)"}</Label>
-      <input
-        id={id}
-        ref={input}
-        type="file"
-        accept="image/*"
-        className="sr-only"
-        onChange={async (e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (!file) return;
-          try {
-            onChange(await fileToJpegDataUrl(file));
-          } catch {
-            toast.error("That photo could not be read. Please try another image.");
-          }
-        }}
-      />
+      <input id={id} ref={gallery} type="file" accept="image/*" className="sr-only" onChange={pick} />
+      <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={pick} />
       {value ? (
         <div className="relative mt-1.5 overflow-hidden rounded-xl border border-border">
           <img src={value} alt="Selected item" className="h-44 w-full object-cover" />
@@ -53,14 +49,17 @@ function PhotoPicker({ value, onChange, required }: { value: string | null; onCh
           </Button>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          className="mt-1.5 flex h-44 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-input bg-muted/50 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
-        >
-          <Camera className="size-6" aria-hidden />
-          Tap to add a photo of the item
-        </button>
+        <div className="mt-1.5 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-input bg-muted/50 px-4 py-7 text-center">
+          <p className="text-sm text-muted-foreground">Add a clear photo of the item</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button type="button" onClick={() => camera.current?.click()}>
+              <Camera /> Take photo
+            </Button>
+            <Button type="button" variant="outline" onClick={() => gallery.current?.click()}>
+              <ImagePlus /> Choose from gallery
+            </Button>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -139,6 +138,7 @@ export function FoundForm({ clientId }: { clientId: string | null }) {
       setImage(null);
       setNote("");
       void qc.invalidateQueries({ queryKey: ["found-items"] });
+      void qc.invalidateQueries({ queryKey: ["stats"] });
       void qc.invalidateQueries({ queryKey: ["agent-logs"] });
     },
     onError: () => toast.error("Could not reach the agents. Please try again."),
@@ -180,6 +180,13 @@ export function FoundForm({ clientId }: { clientId: string | null }) {
   );
 }
 
+const SAMPLES = [
+  { label: "Earbuds case", location: "Canteen", text: "Black boAt earbuds case, I left it on a canteen table after lunch. It has a small sticker on the lid." },
+  { label: "Casio watch", location: "Sports Complex", text: "Silver Casio digital watch with a green fabric strap, took it off during football practice." },
+  { label: "Keys", location: "Parking Lot", text: "Bunch of three keys with a superhero keychain, probably dropped near my bike." },
+  { label: "Student ID", location: "Block A", text: "My student ID card on a blue lanyard, lost somewhere between classes." },
+] as const;
+
 export function LostForm({ clientId }: { clientId: string | null }) {
   const qc = useQueryClient();
   const send = useServerFn(submitLost);
@@ -204,6 +211,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
       setImage(null);
       setDescription("");
       void qc.invalidateQueries({ queryKey: ["my-cases"] });
+      void qc.invalidateQueries({ queryKey: ["stats"] });
       void qc.invalidateQueries({ queryKey: ["agent-logs"] });
     },
     onError: () => toast.error("Could not reach the agents. Please try again."),
@@ -222,6 +230,22 @@ export function LostForm({ clientId }: { clientId: string | null }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-muted-foreground">Try a sample:</span>
+        {SAMPLES.map((s) => (
+          <button
+            key={s.label}
+            type="button"
+            onClick={() => {
+              setDescription(s.text);
+              setLocation(s.location);
+            }}
+            className="rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium transition-colors hover:border-primary hover:text-primary"
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
       <div>
         <Label htmlFor="lost-description">What did you lose?</Label>
         <Textarea

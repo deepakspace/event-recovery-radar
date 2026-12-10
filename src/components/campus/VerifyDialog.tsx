@@ -66,6 +66,7 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
       }
       void qc.invalidateQueries({ queryKey: ["my-cases"] });
       void qc.invalidateQueries({ queryKey: ["found-items"] });
+      void qc.invalidateQueries({ queryKey: ["stats"] });
       if (res.data.verdict === "verified" && res.data.handover) {
         say({ from: "agent", text: "Verified ✓ Both answers match the sealed details. The item is unlocked for you.", tone: "good" });
         say({

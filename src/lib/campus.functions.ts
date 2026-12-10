@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import {
   AgentFailure,
+  campusStats,
+  resetVisitor,
   gradeVerification,
   listAgentLogs,
   listFoundItems,
@@ -89,3 +91,9 @@ export const answerVerification = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(({ data }) => run(() => gradeVerification(data)));
+
+export const getStats = createServerFn({ method: "GET" }).handler(() => campusStats());
+
+export const resetMyDemo = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ clientId }).parse(d))
+  .handler(({ data }) => run(() => resetVisitor(data.clientId)));
