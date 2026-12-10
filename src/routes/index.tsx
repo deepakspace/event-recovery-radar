@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Clock, Eye, Handshake, Lock, MapPin, Radar, Search, ShieldCheck, UserRound } from "lucide-react";
+import { Clock, Lock, MapPin, Search, UserRound } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -30,13 +30,6 @@ const searchSchema = z.object({
   place: z.string().optional(),
   type: z.string().optional(),
 });
-
-const STEPS = [
-  { icon: Eye, name: "Vision", text: "Reads the photo", cls: "text-agent-vision" },
-  { icon: Radar, name: "Matcher", text: "Scores every item", cls: "text-agent-matcher" },
-  { icon: ShieldCheck, name: "Verifier", text: "Asks secret questions", cls: "text-agent-verifier" },
-  { icon: Handshake, name: "Coordinator", text: "Plans the handover", cls: "text-agent-coordinator" },
-] as const;
 
 const WORKFLOW = [
   { title: "Report it", text: "Choose I Lost Something or I Found Something, add a photo or a short description, the place and the time." },
@@ -118,17 +111,6 @@ function Index() {
             <p className="mt-3 max-w-2xl text-hero-muted">
               Upload a photo or describe the item. Our agents read it, match it against every report, quiz the claimant with secret questions and set up a safe handover.
             </p>
-            <ol className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {STEPS.map((s, i) => (
-                <li key={s.name} className="rounded-xl border border-hero-foreground/15 bg-hero-foreground/5 p-3">
-                  <s.icon className={`size-5 ${s.cls}`} aria-hidden />
-                  <p className="mt-2 text-sm font-semibold">
-                    {i + 1}. {s.name}
-                  </p>
-                  <p className="text-xs text-hero-muted">{s.text}</p>
-                </li>
-              ))}
-            </ol>
           </section>
 
           <section aria-labelledby="workflow-heading" className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
