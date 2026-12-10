@@ -230,7 +230,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-tour="samples" className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-muted-foreground">Try a sample:</span>
         {SAMPLES.map((s) => (
           <button
@@ -260,7 +260,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
       </div>
       <PhotoPicker value={image} onChange={setImage} required={false} />
       <SharedFields location={location} setLocation={setLocation} when={when} setWhen={setWhen} whenLabel="When you last had it" name={name} setName={setName} contact={contact} setContact={setContact} />
-      <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending || !clientId}>
+      <Button data-tour="submit" type="submit" size="lg" className="w-full" disabled={mutation.isPending || !clientId}>
         {mutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
         {mutation.isPending ? "Agents are searching found items…" : "Find my item"}
       </Button>

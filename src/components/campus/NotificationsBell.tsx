@@ -33,7 +33,7 @@ export function NotificationsBell({ notes, loaded }: { notes: NotificationView[]
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="icon" className="relative" aria-label={`Notifications (${notes.length})`}>
+        <Button data-tour="bell" variant="outline" size="icon" className="relative" aria-label={`Notifications (${notes.length})`}>
           <Bell />
           {notes.length > 0 && (
             <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground">

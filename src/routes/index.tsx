@@ -9,6 +9,7 @@ import { CategoryIcon, TimeAgo } from "@/components/campus/bits";
 import { MatchCard } from "@/components/campus/MatchCard";
 import { NotificationsBell } from "@/components/campus/NotificationsBell";
 import { FoundForm, LostForm } from "@/components/campus/ReportForms";
+import { Walkthrough } from "@/components/campus/Walkthrough";
 import { VerifyDialog } from "@/components/campus/VerifyDialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -69,6 +70,7 @@ function Index() {
   const { data: stats } = useSuspenseQuery(statsQuery);
   const cases = useQuery({ ...myCasesQuery(clientId ?? ""), enabled: clientId !== null });
   const [verifyId, setVerifyId] = useState<string | null>(null);
+  const [tab, setTab] = useState("lost");
 
   const matches = cases.data?.matches ?? [];
   const notes = cases.data?.notifications ?? [];
@@ -87,7 +89,10 @@ function Index() {
               <p className="truncate text-xs text-muted-foreground">The Lost &amp; Found Detective · 4 AI agents</p>
             </div>
           </div>
-          <NotificationsBell notes={notes} loaded={cases.isSuccess} />
+          <div className="flex shrink-0 items-center gap-2">
+            <Walkthrough onStart={() => setTab("lost")} />
+            <NotificationsBell notes={notes} loaded={cases.isSuccess} />
+          </div>
         </div>
       </header>
 
@@ -132,7 +137,7 @@ function Index() {
             </dl>
           </section>
 
-          <Tabs defaultValue="lost">
+          <Tabs value={tab} onValueChange={setTab}>
             <TabsList className="grid h-14 w-full grid-cols-2 rounded-2xl bg-secondary p-1.5">
               <TabsTrigger value="lost" className="h-11 rounded-xl text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 I Lost Something
@@ -146,7 +151,7 @@ function Index() {
                 <LostForm clientId={clientId} />
               </div>
               {matches.length > 0 && (
-                <section aria-labelledby="matches-heading" className="space-y-4">
+                <section data-tour="matches" aria-labelledby="matches-heading" className="space-y-4">
                   <h2 id="matches-heading" className="text-xl font-semibold">
                     Your matches
                   </h2>

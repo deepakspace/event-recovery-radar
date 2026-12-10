@@ -39,3 +39,4 @@ use the editor.
 - Model calls use `@lovable.dev/ai-gateway` streaming with JSON-schema output, validated with zod. Why: buffered calls can outlast request timeouts.
 - "Reset my demo" (`resetVisitor`) only undoes the calling visitor's own reports, submissions, alerts and claims; never add a reset that touches other visitors' data. Why: the endpoint is public.
 - Found-item search and filters live in the `/` route's URL search params (`q`, `place`, `type`), all optional. Why: shareable, survives reload.
+- The demo guide (`Walkthrough.tsx`) points at page parts through `data-tour` attributes and renders through a portal to `document.body`; keep those attributes when restructuring. Why: the blurred sticky header traps fixed elements, and steps silently lose their highlight without the attribute.

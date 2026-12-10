@@ -52,6 +52,7 @@ export function AgentFeed({ clientId }: { clientId: string | null }) {
 
   return (
     <aside
+      data-tour="feed"
       aria-label="Admin live agent feed"
       className="flex h-[32rem] flex-col overflow-hidden rounded-2xl border border-feed-border bg-feed text-feed-foreground shadow-card lg:h-[calc(100vh-7rem)]"
     >
@@ -66,6 +67,7 @@ export function AgentFeed({ clientId }: { clientId: string | null }) {
             live
             <button
               type="button"
+              data-tour="reset"
               disabled={!clientId || resetting.isPending}
               onClick={() => clientId && resetting.mutate({ data: { clientId } })}
               className="ml-2 flex items-center gap-1 rounded border border-feed-border px-1.5 py-1 normal-case tracking-normal text-feed-foreground transition-colors hover:bg-feed-foreground/10 disabled:opacity-50"
