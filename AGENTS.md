@@ -49,3 +49,6 @@ use the editor.
 - Real report-registration emails use fixed templates after saving each report, dedupe by report id, validate email contacts and bound recent recipient/visitor report volume; failures never undo registration. Why: public forms must not become arbitrary email senders or lose reports when delivery is unavailable.
 - Email sending uses Lovable managed synchronous delivery with no queue or email tables; the template preview authenticates itself under `/lovable/`. Why: delivery and unsubscribe state are managed externally and preview requests must not be redirected.
 - Cursor lighting uses a pointer-transparent viewport overlay with animation-frame position updates and disables itself for touch or reduced-motion preferences. Why: decorative feedback must not block controls or disrupt accessibility.
+
+- Found items move `available` → `claimed` (ownership verified, handover pending) → `returned` (the verified owner confirms collection via `markReturned`); the Returned stat counts only `returned`, and the rule lives in `canMarkReturned`. Why: verification alone does not prove the handover happened.
+- Report contacts are optional but must pass `contactProblem` (email or 7–15 digit phone) in both the form and the server validator. Why: one shared check keeps inline errors and server rejection consistent.

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Camera, ImagePlus, Loader2, Lock, SearchX, Sparkles, X } from "lucide-react";
+import { Camera, Eraser, ImagePlus, Loader2, Lock, SearchX, Sparkles, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { LOCATIONS } from "@/lib/campus";
+import { contactProblem, LOCATIONS } from "@/lib/campus";
 import { submitFound, submitLost } from "@/lib/campus.functions";
 import { fileToJpegDataUrl } from "@/lib/image";
 import { confirmationMessage, type ConfirmationStatus } from "@/lib/report-confirmation";
@@ -84,7 +84,8 @@ function SharedFields(props: {
   contact: string;
   setContact: (v: string) => void;
 }) {
-  const ids = { loc: useId(), when: useId(), name: useId(), contact: useId() };
+  const ids = { loc: useId(), when: useId(), name: useId(), contact: useId(), err: useId() };
+  const problem = contactProblem(props.contact);
   const { profile, ready } = useVisitorProfile();
   const { setName, setContact } = props;
   useEffect(() => {
@@ -97,7 +98,7 @@ function SharedFields(props: {
       <div>
         <Label htmlFor={ids.loc}>Location</Label>
         <Select value={props.location} onValueChange={props.setLocation}>
-          <SelectTrigger id={ids.loc} className="mt-1.5">
+          <SelectTrigger id={ids.loc} className="mt-1.5 h-11 text-base sm:h-9 sm:text-sm">
             <SelectValue placeholder="Choose a place" />
           </SelectTrigger>
           <SelectContent>
@@ -111,15 +112,18 @@ function SharedFields(props: {
       </div>
       <div>
         <Label htmlFor={ids.when}>{props.whenLabel}</Label>
-        <Input id={ids.when} type="datetime-local" className="mt-1.5" value={props.when} onChange={(e) => props.setWhen(e.target.value)} required />
+        <Input id={ids.when} type="datetime-local" className="mt-1.5 h-11 sm:h-9" value={props.when} onChange={(e) => props.setWhen(e.target.value)} required />
       </div>
       <div>
         <Label htmlFor={ids.name}>Your name</Label>
-        <Input id={ids.name} className="mt-1.5" value={props.name} onChange={(e) => props.setName(e.target.value)} placeholder="e.g. Riya Kapoor" maxLength={100} />
+        <Input id={ids.name} className="mt-1.5 h-11 sm:h-9" autoComplete="name" value={props.name} onChange={(e) => props.setName(e.target.value)} placeholder="e.g. Riya Kapoor" maxLength={100} />
       </div>
       <div>
         <Label htmlFor={ids.contact}>Email or phone</Label>
-        <Input id={ids.contact} className="mt-1.5" value={props.contact} onChange={(e) => props.setContact(e.target.value)} placeholder="For match alerts" maxLength={100} />
+        <Input id={ids.contact} className="mt-1.5 h-11 sm:h-9" value={props.contact} onChange={(e) => props.setContact(e.target.value)} placeholder="For match alerts" maxLength={100} aria-invalid={problem ? true : undefined} aria-describedby={ids.err} />
+        <p id={ids.err} className={problem ? "mt-1 text-xs text-destructive" : "mt-1 text-xs text-muted-foreground"}>
+          {problem ?? "Filled in from your profile — change it here if you're reporting for someone else."}
+        </p>
       </div>
     </div>
   );
@@ -158,6 +162,7 @@ export function FoundForm({ clientId }: { clientId: string | null }) {
     if (!clientId) return;
     if (!image) return void toast.error("Please add a photo of the item you found.");
     if (!location) return void toast.error("Please choose where you found it.");
+    if (contactProblem(contact)) return void toast.error("Please fix the email or phone number first.");
     setDone(null);
     mutation.mutate({
       data: { clientId, image, note, location, foundAt: new Date(when).toISOString(), finderName: name, finderContact: contact },
@@ -234,6 +239,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
     if (!clientId) return;
     if (!image && description.trim().length < 5) return void toast.error("Add a photo or describe what you lost.");
     if (!location) return void toast.error("Please choose where you last had it.");
+    if (contactProblem(contact)) return void toast.error("Please fix the email or phone number first.");
     setNoMatch(false);
     setConfirmation(null);
     mutation.mutate({
@@ -253,11 +259,26 @@ export function LostForm({ clientId }: { clientId: string | null }) {
               setDescription(s.text);
               setLocation(s.location);
             }}
-            className="rounded-full border border-border bg-secondary px-3 py-1 text-xs font-medium transition-colors hover:border-primary hover:text-primary"
+            className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-medium transition-colors hover:border-primary hover:text-primary"
           >
             {s.label}
           </button>
         ))}
+        {(description || location || image) && (
+          <button
+            type="button"
+            onClick={() => {
+              setDescription("");
+              setLocation("");
+              setImage(null);
+              setNoMatch(false);
+              setConfirmation(null);
+            }}
+            className="ml-auto flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Eraser className="size-3.5" aria-hidden /> Clear form
+          </button>
+        )}
       </div>
       <div>
         <Label htmlFor="lost-description">What did you lose?</Label>

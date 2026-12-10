@@ -99,6 +99,11 @@ export function AgentFeed({ clientId }: { clientId: string | null }) {
         </ol>
       </div>
 
+      <p className="border-b border-feed-border px-4 py-2 text-[11px] leading-relaxed text-feed-muted">
+        <span className="mr-1.5 rounded border border-feed-border px-1 py-px font-mono text-[9px] uppercase tracking-wider text-feed-foreground">Sample activity</span>
+        Anonymised agent steps from everyone trying the demo, not only you. No names, contacts or hidden details appear here.
+      </p>
+
       <EmailSetupStatus />
 
       <div ref={scroller} role="log" aria-live="polite" className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-3">

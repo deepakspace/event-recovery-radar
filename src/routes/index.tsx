@@ -8,7 +8,7 @@ import { AgentFeed } from "@/components/campus/AgentFeed";
 import { BrandLogo } from "@/components/campus/BrandLogo";
 import { CursorLight } from "@/components/campus/CursorLight";
 import { CategoryIcon, TimeAgo } from "@/components/campus/bits";
-import { MatchCard } from "@/components/campus/MatchCard";
+import { MatchCard, SEALED_NOTE } from "@/components/campus/MatchCard";
 import { NotificationsBell } from "@/components/campus/NotificationsBell";
 import { FoundForm, LostForm } from "@/components/campus/ReportForms";
 import { VerifyDialog } from "@/components/campus/VerifyDialog";
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { LOCATIONS, type PublicFoundItem } from "@/lib/campus";
+import { itemStatusLabel, LOCATIONS, type PublicFoundItem } from "@/lib/campus";
 import { useClientId } from "@/hooks/use-client-id";
 import { agentLogsQuery, foundItemsQuery, myCasesQuery, statsQuery } from "@/lib/campus.queries";
 
@@ -159,7 +159,7 @@ function Index() {
                     Your matches
                   </h2>
                   {matches.map((m) => (
-                    <MatchCard key={m.matchId} match={m} notes={notes.filter((n) => n.matchId === m.matchId)} onVerify={() => setVerifyId(m.matchId)} />
+                    <MatchCard key={m.matchId} match={m} notes={notes.filter((n) => n.matchId === m.matchId)} clientId={clientId} onVerify={() => setVerifyId(m.matchId)} />
                   ))}
                 </section>
               )}
@@ -223,6 +223,7 @@ function FoundBrowser({ items }: { items: PublicFoundItem[] }) {
           <Lock className="size-3.5" aria-hidden /> Photos and identifying details stay sealed
         </p>
       </div>
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{SEALED_NOTE}</p>
       <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -267,8 +268,8 @@ function FoundBrowser({ items }: { items: PublicFoundItem[] }) {
                 <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <CategoryIcon category={it.category} className="size-5" />
                 </span>
-                <Badge variant="outline" className={it.status === "available" ? "border-accent bg-accent/20 text-accent-foreground" : "border-success/40 bg-success/10 text-success"}>
-                  {it.status === "available" ? "Waiting for owner" : "Returned"}
+                <Badge variant="outline" className={it.status === "available" ? "border-accent bg-accent/20 text-accent-foreground" : it.status === "returned" ? "border-success/40 bg-success/10 text-success" : "border-border bg-muted text-muted-foreground"}>
+                  {itemStatusLabel(it.status)}
                 </Badge>
               </div>
               <h3 className="mt-3 truncate font-semibold">{it.title}</h3>

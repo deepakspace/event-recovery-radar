@@ -1,8 +1,13 @@
-import { Clock, Lock, Mail, MapPin, MessageSquareText, ShieldCheck, ShieldX } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { CheckCircle2, Clock, Loader2, Lock, Mail, MapPin, MessageSquareText, ShieldCheck, ShieldX } from "lucide-react";
+import { toast } from "sonner";
+
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { MatchView, NotificationView } from "@/lib/campus";
+import { canMarkReturned, MAX_VERIFY_ATTEMPTS, type MatchView, type NotificationView } from "@/lib/campus";
+import { confirmReturned } from "@/lib/campus.functions";
 import { cn } from "@/lib/utils";
 
 import { CategoryIcon, TimeAgo } from "./bits";
@@ -57,7 +62,40 @@ export function SimulatedMessages({ notes }: { notes: NotificationView[] }) {
   );
 }
 
-export function MatchCard({ match, notes, onVerify }: { match: MatchView; notes: NotificationView[]; onVerify: () => void }) {
+export const SEALED_NOTE =
+  "Sealed until ownership is proven: the finder's photo, serial and ID numbers, stickers, engravings and other marks, and the handover spot. The 2 secret questions are written from those hidden details, so only the real owner can answer them.";
+
+function ReturnedControl({ match, clientId }: { match: MatchView; clientId: string | null }) {
+  const qc = useQueryClient();
+  const send = useServerFn(confirmReturned);
+  const mark = useMutation({
+    mutationFn: send,
+    onSuccess: (res) => {
+      if (!res.ok) return void toast.error(res.error);
+      toast.success("Marked as returned. Glad you got it back!");
+      for (const key of ["my-cases", "found-items", "stats", "agent-logs"]) void qc.invalidateQueries({ queryKey: [key] });
+    },
+    onError: () => toast.error("Could not update this item. Please try again."),
+  });
+  if (match.item.status === "returned") {
+    return (
+      <p className="flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 p-3 text-sm font-medium">
+        <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden /> Returned — you confirmed you collected this item.
+      </p>
+    );
+  }
+  if (!canMarkReturned(match.status, match.item.status)) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted p-3">
+      <p className="min-w-0 text-sm text-muted-foreground">Next step: collect it at the handover spot with your ID, then confirm here.</p>
+      <Button disabled={!clientId || mark.isPending} onClick={() => clientId && mark.mutate({ data: { clientId, matchId: match.matchId } })}>
+        {mark.isPending ? <Loader2 className="animate-spin" /> : <CheckCircle2 />} Mark as returned
+      </Button>
+    </div>
+  );
+}
+
+export function MatchCard({ match, notes, clientId, onVerify }: { match: MatchView; notes: NotificationView[]; clientId: string | null; onVerify: () => void }) {
   const verified = match.status === "verified";
   const locked = match.status === "locked";
   const claimedByOther = !verified && match.item.status !== "available";
@@ -117,24 +155,35 @@ export function MatchCard({ match, notes, onVerify }: { match: MatchView; notes:
               <img src={match.photoUrl} alt={`Finder's photo of ${match.item.title}`} loading="lazy" className="max-h-72 w-full rounded-xl border border-border object-cover" />
             )}
             <HandoverPanel match={match} />
+            <ReturnedControl match={match} clientId={clientId} />
             <SimulatedMessages notes={notes} />
           </>
         ) : locked ? (
-          <p className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm">
+          <p className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm">
             <ShieldX className="size-4 shrink-0 text-destructive" aria-hidden />
-            Locked after 3 wrong attempts. Please visit the campus security office with your student ID.
+            <span>
+              Locked after {MAX_VERIFY_ATTEMPTS} wrong attempts. Your report is still saved — bring your student ID to the Security Office (Main Gate) help desk and staff can review your claim in person.
+            </span>
           </p>
         ) : claimedByOther ? (
-          <Badge variant="secondary">Already returned to its owner</Badge>
+          <Badge variant="secondary">Already claimed by its verified owner</Badge>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted p-3">
-            <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-              <Lock className="size-4 shrink-0" aria-hidden />
-              Photo and details are sealed until you prove it's yours.
-            </p>
-            <Button onClick={onVerify}>
-              <ShieldCheck /> Verify ownership
-            </Button>
+          <div className="space-y-3 rounded-xl bg-muted p-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                <Lock className="size-4 shrink-0" aria-hidden />
+                <span>
+                  Photo and details are sealed until you prove it's yours.{" "}
+                  <span className="font-medium text-foreground">
+                    {match.attemptsLeft} of {MAX_VERIFY_ATTEMPTS} attempts left.
+                  </span>
+                </span>
+              </p>
+              <Button onClick={onVerify}>
+                <ShieldCheck /> Verify ownership
+              </Button>
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">{SEALED_NOTE}</p>
           </div>
         )}
       </div>

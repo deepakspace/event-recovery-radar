@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideVerdict, isSurfacedMatch, nextMatchStatus, clampScore } from "@/lib/campus";
+import { canMarkReturned, clampScore, contactProblem, decideVerdict, isSurfacedMatch, nextMatchStatus } from "@/lib/campus";
 
 describe("ownership verification rules", () => {
   it("verifies only when both secret answers are correct", () => {
@@ -27,5 +27,28 @@ describe("match confidence", () => {
   it("hides weak matches", () => {
     expect(isSurfacedMatch(39)).toBe(false);
     expect(isSurfacedMatch(40)).toBe(true);
+  });
+});
+
+describe("handover completion", () => {
+  it("lets only a verified owner mark a pending handover as returned", () => {
+    expect(canMarkReturned("verified", "claimed")).toBe(true);
+    expect(canMarkReturned("pending", "claimed")).toBe(false);
+    expect(canMarkReturned("locked", "claimed")).toBe(false);
+    expect(canMarkReturned("verified", "available")).toBe(false);
+    expect(canMarkReturned("verified", "returned")).toBe(false);
+  });
+});
+
+describe("report contact", () => {
+  it("accepts an empty contact, an email address or a phone number", () => {
+    expect(contactProblem("")).toBeNull();
+    expect(contactProblem("riya@college.edu")).toBeNull();
+    expect(contactProblem("+91 98765 43210")).toBeNull();
+  });
+  it("rejects incomplete emails and non-phone text", () => {
+    expect(contactProblem("riya@college")).not.toBeNull();
+    expect(contactProblem("call me")).not.toBeNull();
+    expect(contactProblem("12345")).not.toBeNull();
   });
 });

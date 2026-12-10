@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import type { Handover, MatchView } from "@/lib/campus";
+import { MAX_VERIFY_ATTEMPTS, type Handover, type MatchView } from "@/lib/campus";
 import { answerVerification, beginVerification } from "@/lib/campus.functions";
 import { cn } from "@/lib/utils";
 import { OwnershipProof } from "./OwnershipProof";
@@ -23,6 +23,7 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
   const [answers, setAnswers] = useState<string[]>([]);
   const [phase, setPhase] = useState<Phase>("loading");
   const [draft, setDraft] = useState("");
+  const [attemptsLeft, setAttemptsLeft] = useState(match.attemptsLeft);
   const [proof, setProof] = useState<string[]>([]);
   const [proofBusy, setProofBusy] = useState(false);
   const [result, setResult] = useState<{ handover: Handover; photoUrl: string | null } | null>(null);
@@ -45,6 +46,7 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
         return;
       }
       setQuestions(res.data.questions);
+      setAttemptsLeft(res.data.attemptsLeft);
       say({
         from: "agent",
         text: `I'm the Verifier Agent. Before I unlock this item I need to be sure it's yours. I'll ask 2 questions about details only the owner would know. You have ${res.data.attemptsLeft} attempt(s).`,
@@ -70,6 +72,7 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
       void qc.invalidateQueries({ queryKey: ["my-cases"] });
       void qc.invalidateQueries({ queryKey: ["found-items"] });
       void qc.invalidateQueries({ queryKey: ["stats"] });
+      setAttemptsLeft(res.data.attemptsLeft);
       if (res.data.proofReview) say({ from: "agent", text: res.data.proofReview });
       if (res.data.verdict === "verified" && res.data.handover) {
         say({ from: "agent", text: "Verified ✓ Both answers match the sealed details. The item is unlocked for you.", tone: "good" });
@@ -83,10 +86,10 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
         return;
       }
       if (res.data.attemptsLeft > 0) {
-        say({ from: "agent", text: `Rejected ✗ Those answers don't match what I see on the item. You have ${res.data.attemptsLeft} attempt(s) left.`, tone: "bad" });
+        say({ from: "agent", text: `Rejected ✗ Those answers don't match what I see on the item. Your report is still saved and you have ${res.data.attemptsLeft} attempt(s) left — take a moment to recall the detail, then try again.`, tone: "bad" });
         setPhase("retry");
       } else {
-        say({ from: "agent", text: "Rejected ✗ This match is now locked to prevent fraud. Please visit the campus security office with your student ID.", tone: "bad" });
+        say({ from: "agent", text: "Rejected ✗ This match is now locked to prevent fraud. Your report is still saved — bring your student ID to the Security Office (Main Gate) help desk and staff can review your claim in person.", tone: "bad" });
         setPhase("closed");
       }
     },
@@ -146,6 +149,12 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
           <DialogDescription>
             {match.item.title} · {match.confidence}% match. Answers are checked privately and never shown to anyone.
           </DialogDescription>
+          {phase !== "verified" && (
+            <p role="status" className="text-xs font-medium text-muted-foreground">
+              Attempts left: <span className={attemptsLeft <= 1 ? "text-destructive" : "text-foreground"}>{attemptsLeft} of {MAX_VERIFY_ATTEMPTS}</span>
+              {attemptsLeft <= 1 && attemptsLeft > 0 ? " · Forgot a detail? The help desk can review your claim in person." : ""}
+            </p>
+          )}
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-5" role="log" aria-live="polite">

@@ -8,12 +8,13 @@ import {
   gradeVerification,
   listAgentLogs,
   listFoundItems,
+  markReturned,
   myCases,
   reportFound,
   reportLost,
   startVerification,
 } from "./agents.server";
-import { QUESTION_COUNT } from "./campus";
+import { QUESTION_COUNT, contactProblem } from "./campus";
 import { proofFramesSchema } from "./ownership-proof";
 
 const clientId = z.string().uuid();
@@ -23,6 +24,7 @@ const image = z
   .regex(/^data:image\/(jpeg|png|webp);base64,/);
 const short = z.string().trim().max(120);
 const when = z.string().datetime();
+const contact = short.refine((v) => contactProblem(v) === null, "Enter an email address or phone number");
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -53,7 +55,7 @@ export const submitFound = createServerFn({ method: "POST" })
         location: short.min(2),
         foundAt: when,
         finderName: short,
-        finderContact: short,
+        finderContact: contact,
       })
       .parse(d),
   )
@@ -69,7 +71,7 @@ export const submitLost = createServerFn({ method: "POST" })
         location: short.min(2),
         lostAt: when,
         ownerName: short,
-        ownerContact: short,
+        ownerContact: contact,
       })
       .refine((v) => v.image !== null || v.description.length >= 5, "Add a photo or a description")
       .parse(d),
@@ -93,6 +95,10 @@ export const answerVerification = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(({ data }) => run(() => gradeVerification(data)));
+
+export const confirmReturned = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ clientId, matchId: z.string().uuid() }).parse(d))
+  .handler(({ data }) => run(() => markReturned(data.matchId, data.clientId)));
 
 export const getStats = createServerFn({ method: "GET" }).handler(() => campusStats());
 

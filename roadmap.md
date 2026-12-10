@@ -12,3 +12,7 @@
 - [ ] Sender-domain verification (waiting for DNS)
 - [ ] Send report confirmations to the complainant's phone (requires SMS connection)
 - [x] Add a subtle cursor-following light
+- [x] FindLink naming clean-up
+- [x] Clearer verification: what stays sealed, attempts left, help-desk fallback, mark as returned
+- [x] Lost-form polish: clear sample, contact validation, mobile-friendly fields
+- [x] Label the shared live feed as sample activity

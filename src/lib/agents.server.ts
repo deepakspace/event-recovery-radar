@@ -1,4 +1,4 @@
-// Server-only: the four CampusTrace agents and the pipelines that chain them.
+// Server-only: the four FindLink agents and the pipelines that chain them.
 import { createClient } from "@supabase/supabase-js";
 import { streamChatCompletion, GatewayError } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
@@ -8,6 +8,7 @@ import type { Database, Json } from "@/integrations/supabase/types";
 import {
   HANDOVER_SPOTS,
   MAX_VERIFY_ATTEMPTS,
+  canMarkReturned,
   QUESTION_COUNT,
   clampScore,
   decideVerdict,
@@ -738,6 +739,27 @@ Do not include any personal contact details.`,
   return { verdict, attemptsLeft, handover, photoUrl: await signedPhoto(secret.photo_ref), finderName: secret.finder_name, proofReview };
 }
 
+/** The verified owner confirms they collected the item; this is what counts as Returned. */
+export async function markReturned(matchId: string, clientId: string) {
+  const { match } = await ownedMatch(matchId, clientId);
+  const { data: item } = await supabaseAdmin.from("found_items").select("id, title, status").eq("id", match.found_item_id).maybeSingle();
+  if (!item || !canMarkReturned(match.status, item.status)) throw new AgentFailure("This item can't be marked as returned right now.");
+  await supabaseAdmin.from("found_items").update({ status: "returned" }).eq("id", item.id);
+  const { data: secret } = await supabaseAdmin.from("found_item_secrets").select("finder_client_id, finder_name").eq("found_item_id", item.id).maybeSingle();
+  if (secret?.finder_client_id) {
+    await supabaseAdmin.from("notifications").insert({
+      client_id: secret.finder_client_id,
+      match_id: match.id,
+      channel: "in_app",
+      recipient: secret.finder_name,
+      title: `Returned: the ${item.title} you found`,
+      body: "The owner confirmed they collected it. Thank you!",
+    });
+  }
+  await log("Coordinator Agent", "Owner confirmed collection. Item marked as returned and case closed.");
+  return { returned: true };
+}
+
 // ---------- per-visitor reads ----------
 
 export async function myCases(clientId: string): Promise<{ matches: MatchView[]; notifications: NotificationView[] }> {
@@ -766,7 +788,7 @@ export async function campusStats(): Promise<CampusStats> {
   const head = { count: "exact", head: true } as const;
   const [waiting, returned, matches, blocked] = await Promise.all([
     count(supabaseAdmin.from("found_items").select("id", head).eq("status", "available")),
-    count(supabaseAdmin.from("found_items").select("id", head).eq("status", "claimed")),
+    count(supabaseAdmin.from("found_items").select("id", head).eq("status", "returned")),
     count(supabaseAdmin.from("matches").select("id", head)),
     count(supabaseAdmin.from("matches").select("id", head).gt("attempts", 0).neq("status", "verified")),
   ]);
