@@ -43,40 +43,44 @@ function Profile() {
   return (
     <div className="min-h-screen">
       <CursorLight />
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 py-4 sm:px-6">
-          <Button asChild variant="outline" size="icon"><Link to="/" aria-label="Back to lost and found"><ArrowLeft /></Link></Button>
-          <span className="font-display text-lg font-bold">CampusTrace AI</span>
+      <header className="border-b border-border bg-card/60">
+        <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:flex sm:justify-between sm:px-6">
+          <span className="min-w-0 truncate font-display text-lg font-bold">CampusTrace AI</span>
+          <Button asChild variant="outline" size="icon" className="size-11 shrink-0"><Link to="/" aria-label="Back to lost and found" title="Back to lost and found"><ArrowLeft /></Link></Button>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        <p className="text-sm font-medium text-primary-glow">PERSONAL DETAILS</p>
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+        <p className="text-xs font-semibold text-primary-glow">PERSONAL DETAILS</p>
         <h1 className="mt-2 text-3xl font-bold">Your profile</h1>
-        <div className="mt-8 grid gap-8 md:grid-cols-[16rem_minmax(0,1fr)]">
-          <aside className="border-b border-border pb-6 md:border-b-0 md:border-r md:pr-8">
-            <div className="flex size-20 items-center justify-center rounded-full bg-primary/15 font-display text-2xl font-bold text-primary-glow">
+        <div className="mt-6 grid gap-6 md:mt-8 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-8">
+          <aside className="min-w-0 border-b border-primary/25 pb-5 md:border-b-0 md:border-r md:pr-8">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 md:flex md:flex-col md:items-start">
+              <div className="min-w-0 md:order-2">
+                <h2 className="break-words text-xl font-semibold">{profile.name || "Campus visitor"}</h2>
+                <p className="mt-2 break-words text-sm text-muted-foreground">{profile.email || profile.phone || "No contact details saved"}</p>
+              </div>
+            <div className="flex size-14 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/15 font-display text-xl font-bold text-primary-glow md:size-20 md:text-2xl">
               {initials || <UserRound className="size-8" aria-hidden />}
             </div>
-            <h2 className="mt-4 break-words text-xl font-semibold">{profile.name || "Campus visitor"}</h2>
-            <p className="mt-2 break-words text-sm text-muted-foreground">{profile.email || profile.phone || "No contact details saved"}</p>
-            <p className="mt-6 text-xs text-muted-foreground">Saved on this browser only. No sign-in required.</p>
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Saved on this browser only. No sign-in required.</p>
           </aside>
-          <form onSubmit={submit} className="space-y-6">
+          <form onSubmit={submit} className="min-w-0 space-y-5">
             <div>
               <Label htmlFor="profile-name">Full name</Label>
-              <Input id="profile-name" autoComplete="name" maxLength={100} className="mt-2" value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); setSaved(false); }} />
+              <Input id="profile-name" autoComplete="name" maxLength={100} className="mt-2 h-12 bg-card focus-visible:border-primary" value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); setSaved(false); }} />
             </div>
             <div>
               <Label htmlFor="profile-email">Email address</Label>
-              <Input id="profile-email" type="email" autoComplete="email" maxLength={100} className="mt-2" value={draft.email} onChange={(e) => { setDraft({ ...draft, email: e.target.value }); setSaved(false); }} />
+              <Input id="profile-email" type="email" inputMode="email" autoCapitalize="none" autoComplete="email" maxLength={100} className="mt-2 h-12 bg-card focus-visible:border-primary" value={draft.email} onChange={(e) => { setDraft({ ...draft, email: e.target.value }); setSaved(false); }} />
             </div>
             <div>
               <Label htmlFor="profile-phone">Phone number</Label>
-              <Input id="profile-phone" type="tel" autoComplete="tel" maxLength={30} className="mt-2" value={draft.phone} onChange={(e) => { setDraft({ ...draft, phone: e.target.value }); setSaved(false); }} />
+              <Input id="profile-phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={30} className="mt-2 h-12 bg-card focus-visible:border-primary" value={draft.phone} onChange={(e) => { setDraft({ ...draft, phone: e.target.value }); setSaved(false); }} />
             </div>
-            <div className="flex flex-wrap items-center gap-4 border-t border-border pt-6">
-              <Button type="submit" disabled={!ready}><Save /> Save profile</Button>
-              {saved && <p role="status" className="flex items-center gap-2 text-sm text-success"><Check className="size-4" />Profile saved</p>}
+            <div className="grid gap-3 border-t border-border pt-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
+              <Button type="submit" className="h-12 w-full sm:w-auto" disabled={!ready}><Save /> Save profile</Button>
+              <p role="status" className="flex min-h-5 min-w-0 items-center justify-center gap-2 text-sm text-success sm:justify-start">{saved && <><Check className="size-4 shrink-0" />Profile saved</>}</p>
             </div>
           </form>
         </div>
