@@ -39,6 +39,31 @@ export type Database = {
         }
         Relationships: []
       }
+      community_messages: {
+        Row: {
+          author_name: string
+          body: string
+          client_id: string
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_name: string
+          body: string
+          client_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          author_name?: string
+          body?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
       feedback_submissions: {
         Row: {
           client_id: string
@@ -291,6 +316,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      read_community_messages: {
+        Args: { p_client: string }
+        Returns: {
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          mine: boolean
+        }[]
+      }
       read_public_agent_logs: {
         Args: Record<PropertyKey, never>
         Returns: {
