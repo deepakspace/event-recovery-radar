@@ -1,8 +1,9 @@
-import { ChevronLeft, ChevronRight, Compass, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Compass, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const SEEN_KEY = "campustrace-tour-seen";
 
@@ -70,6 +71,12 @@ export function Walkthrough({ onStart }: { onStart: () => void }) {
     };
   }, [step]);
 
+  // Furthest step seen so far: judges can jump to any step up to it, never past it.
+  const [reached, setReached] = useState(0);
+  useEffect(() => {
+    if (step !== null) setReached((r) => Math.max(r, step));
+  }, [step]);
+
   const current = step === null ? undefined : STEPS[step];
 
   return (
@@ -106,23 +113,51 @@ export function Walkthrough({ onStart }: { onStart: () => void }) {
                 <X className="size-4" />
               </button>
             </div>
-            <h2 className="mt-1 text-lg font-semibold">{current.title}</h2>
+            <ol className="mt-3 flex items-center" aria-label="Walkthrough progress">
+              {STEPS.map((s, i) => {
+                const done = i < step || (i <= reached && i !== step);
+                return (
+                  <li key={s.target} className={cn("flex items-center", i > 0 && "flex-1")}>
+                    {i > 0 && (
+                      <span
+                        className={cn(
+                          "h-0.5 flex-1",
+                          i <= reached ? "bg-accent" : "bg-hero-foreground/20",
+                        )}
+                        aria-hidden
+                      />
+                    )}
+                    <button
+                      type="button"
+                      disabled={i > reached}
+                      onClick={() => setStep(i)}
+                      aria-label={`Step ${i + 1}: ${s.title}${i === step ? " (current)" : done ? " (seen)" : ""}`}
+                      {...(i === step ? { "aria-current": "step" as const } : {})}
+                      title={i <= reached ? s.title : "Not reached yet"}
+                      className={cn(
+                        "flex size-8 shrink-0 items-center justify-center rounded-full border-2 font-mono text-xs font-semibold transition-colors",
+                        i === step && "border-accent bg-accent text-accent-foreground",
+                        i !== step &&
+                          done &&
+                          "border-accent text-accent hover:bg-accent hover:text-accent-foreground",
+                        i > reached &&
+                          "cursor-not-allowed border-hero-foreground/20 text-hero-muted",
+                      )}
+                    >
+                      {i !== step && done ? <Check className="size-4" aria-hidden /> : i + 1}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+            <h2 className="mt-4 text-lg font-semibold">{current.title}</h2>
             <p className="mt-1 text-sm leading-relaxed text-hero-muted" aria-live="polite">
               {current.text}
             </p>
             <div className="mt-4 flex items-center justify-between gap-3">
-              <div className="flex gap-1.5" aria-hidden>
-                {STEPS.map((s, i) => (
-                  <span
-                    key={s.target}
-                    className={
-                      i === step
-                        ? "h-1.5 w-5 rounded-full bg-accent"
-                        : "size-1.5 rounded-full bg-hero-foreground/30"
-                    }
-                  />
-                ))}
-              </div>
+              <p className="text-xs text-hero-muted">
+                {reached + 1} of {STEPS.length} steps seen
+              </p>
               <div className="flex gap-2">
                 <Button
                   variant="secondary"
