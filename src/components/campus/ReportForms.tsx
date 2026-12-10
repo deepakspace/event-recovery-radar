@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { LOCATIONS } from "@/lib/campus";
 import { submitFound, submitLost } from "@/lib/campus.functions";
 import { fileToJpegDataUrl } from "@/lib/image";
+import { confirmationMessage, type ConfirmationStatus } from "@/lib/report-confirmation";
 
 import { toLocalInputValue } from "./bits";
 
@@ -125,7 +126,7 @@ export function FoundForm({ clientId }: { clientId: string | null }) {
   const [when, setWhen] = useNowInput();
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
-  const [done, setDone] = useState<{ title: string; alerts: number } | null>(null);
+  const [done, setDone] = useState<{ title: string; alerts: number; confirmation: ConfirmationStatus } | null>(null);
 
   const mutation = useMutation({
     mutationFn: send,
@@ -134,7 +135,7 @@ export function FoundForm({ clientId }: { clientId: string | null }) {
         toast.error(res.error);
         return;
       }
-      setDone({ title: res.data.item.title, alerts: res.data.alerts });
+      setDone({ title: res.data.item.title, alerts: res.data.alerts, confirmation: res.data.confirmation });
       setImage(null);
       setNote("");
       void qc.invalidateQueries({ queryKey: ["found-items"] });
@@ -176,6 +177,7 @@ export function FoundForm({ clientId }: { clientId: string | null }) {
           </p>
         </div>
       )}
+      {done && <p role="status" className="text-sm text-muted-foreground">{confirmationMessage(done.confirmation)}</p>}
     </form>
   );
 }
@@ -197,6 +199,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [noMatch, setNoMatch] = useState(false);
+  const [confirmation, setConfirmation] = useState<ConfirmationStatus | null>(null);
 
   const mutation = useMutation({
     mutationFn: send,
@@ -206,6 +209,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
         return;
       }
       const top = res.data.matches[0];
+      setConfirmation(res.data.confirmation);
       setNoMatch(!top);
       if (top) toast.success(`${top.confidence}% match found: ${top.item.title}`);
       setImage(null);
@@ -223,6 +227,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
     if (!image && description.trim().length < 5) return void toast.error("Add a photo or describe what you lost.");
     if (!location) return void toast.error("Please choose where you last had it.");
     setNoMatch(false);
+    setConfirmation(null);
     mutation.mutate({
       data: { clientId, image, description, location, lostAt: new Date(when).toISOString(), ownerName: name, ownerContact: contact },
     });
@@ -264,6 +269,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
         {mutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
         {mutation.isPending ? "Agents are searching found items…" : "Find my item"}
       </Button>
+      {confirmation && <p role="status" className="text-sm text-muted-foreground">{confirmationMessage(confirmation)}</p>}
       {noMatch && (
         <div role="status" className="flex gap-3 rounded-xl border border-border bg-muted p-4 text-sm">
           <SearchX className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />

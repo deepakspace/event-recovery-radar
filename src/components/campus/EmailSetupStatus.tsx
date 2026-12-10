@@ -5,7 +5,7 @@ import { EMAIL_SETUP, emailSetupState, type EmailSetupState } from "@/lib/email-
 const STATES = {
   not_configured: { label: "Not configured", icon: Mail, tone: "text-feed-muted", detail: "No sender domain. Real confirmation emails are not enabled." },
   pending: { label: "Pending", icon: Clock3, tone: "text-agent-matcher", detail: "Sender verification is pending. Real emails cannot send yet." },
-  active: { label: "Active", icon: CircleCheck, tone: "text-agent-coordinator", detail: "Sender domain is verified. Report-confirmation sending must also be connected." },
+  active: { label: "Active", icon: CircleCheck, tone: "text-agent-coordinator", detail: "Sender domain is verified. Report-confirmation emails are connected." },
   needs_attention: { label: "Needs attention", icon: CircleAlert, tone: "text-agent-verifier", detail: "Sender setup needs attention before real emails can send." },
 } satisfies Record<EmailSetupState, { label: string; icon: typeof Mail; tone: string; detail: string }>;
 
@@ -20,7 +20,7 @@ export function EmailSetupStatus() {
       {EMAIL_SETUP.domain && <p className="mt-1 break-all text-xs text-feed-foreground">{EMAIL_SETUP.domain}</p>}
       <p className="mt-1.5 text-xs leading-relaxed text-feed-muted">{status.detail}</p>
       <p className="mt-1.5 text-[10px] leading-relaxed text-feed-muted">
-        Setup snapshot · <time dateTime={EMAIL_SETUP.checkedAt}>10 Dec 2026, 05:51 UTC</time>
+        Setup snapshot · <time dateTime={EMAIL_SETUP.checkedAt}>{EMAIL_SETUP.checkedAt.replace("T", " ").replace("Z", " UTC")}</time>
         <span className="block">Current verification: Lovable → More → Emails</span>
       </p>
     </section>

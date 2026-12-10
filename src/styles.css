@@ -100,6 +100,7 @@
   --primary: oklch(0.44 0.2 275);
   --primary-foreground: oklch(0.985 0.01 85);
   --primary-glow: oklch(0.62 0.2 300);
+  --cursor-light-color: color-mix(in oklch, var(--primary-glow) 22%, transparent);
   --secondary: oklch(0.94 0.02 85);
   --secondary-foreground: oklch(0.25 0.04 265);
   --muted: oklch(0.945 0.015 85);
@@ -226,5 +227,21 @@
 
 @utility animate-feed-in {
   animation: feed-in 0.35s ease-out both;
+}
+
+.cursor-light {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(180px circle at var(--cursor-x, -300px) var(--cursor-y, -300px), var(--cursor-light-color), transparent 75%);
+  transition: opacity 180ms ease-out;
+}
+
+.cursor-light[data-active="true"] { opacity: 1; }
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-light { display: none; }
 }
 

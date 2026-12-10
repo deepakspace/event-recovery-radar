@@ -2,9 +2,9 @@ export type EmailSetupState = "not_configured" | "pending" | "active" | "needs_a
 
 // Updated only after Lovable's email-domain status check; this is not a live API.
 export const EMAIL_SETUP = {
-  state: "not_configured",
-  domain: null,
-  checkedAt: "2026-12-10T05:51:19Z",
+  state: "pending",
+  domain: "notify.srptech.com",
+  checkedAt: "2026-12-10T06:05:26Z",
 } satisfies { state: EmailSetupState; domain: string | null; checkedAt: string };
 
 export function emailSetupState(state: EmailSetupState, domain: string | null): EmailSetupState {

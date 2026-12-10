@@ -26,6 +26,25 @@ import {
 
 const MODEL = "google/gemini-3.8-flash";
 const BUCKET = "item-photos";
+import { confirmationAllowed, reportEmail } from "./report-confirmation";
+import { sendReportConfirmation } from "./report-confirmation.server";
+
+async function reportConfirmation(event: { kind: "lost" | "found"; reportId: string; clientId: string; contact: string; name: string; location: string }) {
+  const email = reportEmail(event.contact);
+  if (!email) return "no_email" as const;
+  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const head = { count: "exact", head: true } as const;
+  const counts = await Promise.all([
+    supabaseAdmin.from("lost_reports").select("id", head).eq("owner_contact", email).gte("created_at", since),
+    supabaseAdmin.from("found_item_secrets").select("found_item_id, found_items!inner(created_at)", head).eq("finder_contact", email).gte("found_items.created_at", since),
+    supabaseAdmin.from("lost_reports").select("id", head).eq("client_id", event.clientId).gte("created_at", since),
+    supabaseAdmin.from("found_item_secrets").select("found_item_id, found_items!inner(created_at)", head).eq("finder_client_id", event.clientId).gte("found_items.created_at", since),
+  ]);
+  if (counts.some((result) => result.error)) return "limited" as const;
+  const recipientCount = (counts[0]?.count ?? 0) + (counts[1]?.count ?? 0);
+  const visitorCount = (counts[2]?.count ?? 0) + (counts[3]?.count ?? 0);
+  return sendReportConfirmation({ ...event, allowed: confirmationAllowed(recipientCount, visitorCount) });
+}
 
 type FoundRow = Database["public"]["Tables"]["found_items"]["Row"];
 
@@ -406,7 +425,7 @@ export async function reportFound(input: {
     private_details: attrs.private_details,
     questions,
     finder_name: input.finderName || "Anonymous finder",
-    finder_contact: input.finderContact,
+    finder_contact: reportEmail(input.finderContact) ?? input.finderContact,
     finder_client_id: input.clientId,
   });
   if (sec.error) throw new Error(sec.error.message);
@@ -456,7 +475,8 @@ export async function reportFound(input: {
     if (alerts === 0) await log("Matcher Agent", "No open lost report matches yet. Item is listed and waiting.", "warn");
   }
 
-  return { item: toPublicItem(row), attributeCount: attributeCount(attrs), alerts };
+  const confirmation = await reportConfirmation({ kind: "found", reportId: row.id, clientId: input.clientId, contact: input.finderContact, name: input.finderName, location: input.location });
+  return { item: toPublicItem(row), attributeCount: attributeCount(attrs), alerts, confirmation };
 }
 
 // ---------- pipeline: lost item ----------
@@ -522,7 +542,7 @@ export async function reportLost(input: {
     .insert({
       client_id: input.clientId,
       owner_name: input.ownerName || "Anonymous",
-      owner_contact: input.ownerContact,
+      owner_contact: reportEmail(input.ownerContact) ?? input.ownerContact,
       description: input.description,
       attributes: attrs,
       location: input.location,
@@ -579,7 +599,8 @@ export async function reportLost(input: {
   } else {
     await log("Matcher Agent", `No confident match yet (best ${raw[0]?.confidence ?? 0}%). Report stays open and will be re-checked on every new found item.`, "warn");
   }
-  return { reportId: report.id, lostTitle: attrs.title, matches: await matchViewsFor(input.clientId, report.id) };
+  const confirmation = await reportConfirmation({ kind: "lost", reportId: report.id, clientId: input.clientId, contact: input.ownerContact, name: input.ownerName, location: input.location });
+  return { reportId: report.id, lostTitle: attrs.title, matches: await matchViewsFor(input.clientId, report.id), confirmation };
 }
 
 // ---------- verification ----------

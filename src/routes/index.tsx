@@ -5,6 +5,7 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { AgentFeed } from "@/components/campus/AgentFeed";
+import { CursorLight } from "@/components/campus/CursorLight";
 import { CategoryIcon, TimeAgo } from "@/components/campus/bits";
 import { MatchCard } from "@/components/campus/MatchCard";
 import { NotificationsBell } from "@/components/campus/NotificationsBell";
@@ -77,6 +78,7 @@ function Index() {
 
   return (
     <div className="min-h-screen">
+      <CursorLight />
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
