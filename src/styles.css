@@ -228,9 +228,3 @@
   animation: feed-in 0.35s ease-out both;
 }
 
-/* Demo guide: highlights the part of the page the current step talks about. */
-[data-tour-active] {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-  border-radius: 0.75rem;
-}

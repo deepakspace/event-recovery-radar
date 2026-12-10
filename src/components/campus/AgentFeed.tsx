@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { resetMyDemo } from "@/lib/campus.functions";
 import { agentLogsQuery } from "@/lib/campus.queries";
 import { cn } from "@/lib/utils";
+import { EmailSetupStatus } from "./EmailSetupStatus";
 
 const AGENTS: { name: string; short: string; icon: LucideIcon; text: string; bg: string }[] = [
   { name: "Vision Agent", short: "Vision", icon: Eye, text: "text-agent-vision", bg: "bg-agent-vision" },
@@ -98,7 +99,9 @@ export function AgentFeed({ clientId }: { clientId: string | null }) {
         </ol>
       </div>
 
-      <div ref={scroller} role="log" aria-live="polite" className="flex-1 space-y-2.5 overflow-y-auto px-4 py-3">
+      <EmailSetupStatus />
+
+      <div ref={scroller} role="log" aria-live="polite" className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-3">
         {logs.length === 0 ? (
           <p className="font-mono text-xs leading-relaxed text-feed-muted">
             Agents are idle. Report a lost or found item and watch them collaborate here, step by step.

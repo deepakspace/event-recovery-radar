@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import type { Handover, MatchView } from "@/lib/campus";
 import { answerVerification, beginVerification } from "@/lib/campus.functions";
 import { cn } from "@/lib/utils";
+import { OwnershipProof } from "./OwnershipProof";
 
 type Msg = { from: "agent" | "you"; text: string; tone?: "good" | "bad" };
 type Phase = "loading" | "asking" | "grading" | "retry" | "verified" | "closed";
@@ -22,6 +23,8 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
   const [answers, setAnswers] = useState<string[]>([]);
   const [phase, setPhase] = useState<Phase>("loading");
   const [draft, setDraft] = useState("");
+  const [proof, setProof] = useState<string[]>([]);
+  const [proofBusy, setProofBusy] = useState(false);
   const [result, setResult] = useState<{ handover: Handover; photoUrl: string | null } | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const started = useRef(false);
@@ -67,6 +70,7 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
       void qc.invalidateQueries({ queryKey: ["my-cases"] });
       void qc.invalidateQueries({ queryKey: ["found-items"] });
       void qc.invalidateQueries({ queryKey: ["stats"] });
+      if (res.data.proofReview) say({ from: "agent", text: res.data.proofReview });
       if (res.data.verdict === "verified" && res.data.handover) {
         say({ from: "agent", text: "Verified ✓ Both answers match the sealed details. The item is unlocked for you.", tone: "good" });
         say({
@@ -105,7 +109,7 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
   function onSend(e: FormEvent) {
     e.preventDefault();
     const text = draft.trim();
-    if (!text || phase !== "asking") return;
+    if (!text || phase !== "asking" || proofBusy) return;
     setDraft("");
     say({ from: "you", text });
     const next = [...answers, text];
@@ -120,6 +124,7 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
         clientId,
         matchId: match.matchId,
         answers: next,
+        proof,
         localTime: new Date().toLocaleString("en-IN", { weekday: "long", hour: "numeric", minute: "2-digit", hour12: true }),
       },
     });
@@ -133,8 +138,8 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-lg">
-        <DialogHeader className="border-b border-border p-5 text-left">
+      <DialogContent className="flex h-[85dvh] max-h-[48rem] w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+        <DialogHeader className="shrink-0 border-b border-border p-5 text-left">
           <DialogTitle className="flex items-center gap-2">
             <ShieldCheck className="size-5 text-primary" aria-hidden /> Ownership verification
           </DialogTitle>
@@ -143,7 +148,7 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 space-y-3 overflow-y-auto p-5" role="log" aria-live="polite">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-5" role="log" aria-live="polite">
           {msgs.map((m, i) => (
             <div key={i} className={cn("flex", m.from === "you" ? "justify-end" : "justify-start")}>
               <p
@@ -169,7 +174,8 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
           <div ref={end} />
         </div>
 
-        <div className="border-t border-border p-4">
+        <div className="shrink-0 border-t border-border p-4">
+          {(phase === "asking" || phase === "retry" || phase === "grading") && <OwnershipProof disabled={phase === "grading"} onChange={setProof} onBusy={setProofBusy} />}
           {phase === "retry" ? (
             <Button className="w-full" onClick={retry}>
               Try again
@@ -189,7 +195,7 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
                 disabled={phase !== "asking"}
                 autoFocus
               />
-              <Button type="submit" size="icon" disabled={phase !== "asking" || !draft.trim()} aria-label="Send answer">
+              <Button type="submit" size="icon" disabled={phase !== "asking" || !draft.trim() || proofBusy} aria-label="Send answer">
                 <SendHorizontal />
               </Button>
             </form>

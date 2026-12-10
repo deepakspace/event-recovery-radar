@@ -14,6 +14,7 @@ import {
   startVerification,
 } from "./agents.server";
 import { QUESTION_COUNT } from "./campus";
+import { proofFramesSchema } from "./ownership-proof";
 
 const clientId = z.string().uuid();
 const image = z
@@ -86,6 +87,7 @@ export const answerVerification = createServerFn({ method: "POST" })
         clientId,
         matchId: z.string().uuid(),
         answers: z.array(z.string().trim().min(1).max(200)).length(QUESTION_COUNT),
+        proof: proofFramesSchema.default([]),
         localTime: z.string().max(80),
       })
       .parse(d),

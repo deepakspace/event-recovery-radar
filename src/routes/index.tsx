@@ -9,7 +9,6 @@ import { CategoryIcon, TimeAgo } from "@/components/campus/bits";
 import { MatchCard } from "@/components/campus/MatchCard";
 import { NotificationsBell } from "@/components/campus/NotificationsBell";
 import { FoundForm, LostForm } from "@/components/campus/ReportForms";
-import { Walkthrough } from "@/components/campus/Walkthrough";
 import { VerifyDialog } from "@/components/campus/VerifyDialog";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -90,7 +89,6 @@ function Index() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Walkthrough onStart={() => setTab("lost")} />
             <NotificationsBell notes={notes} loaded={cases.isSuccess} />
           </div>
         </div>
