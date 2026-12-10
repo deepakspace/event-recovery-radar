@@ -122,7 +122,7 @@ function SharedFields(props: {
         <Label htmlFor={ids.contact}>Email or phone</Label>
         <Input id={ids.contact} className="mt-1.5 h-11 sm:h-9" value={props.contact} onChange={(e) => props.setContact(e.target.value)} placeholder="For match alerts" maxLength={100} aria-invalid={problem ? true : undefined} aria-describedby={ids.err} />
         <p id={ids.err} className={problem ? "mt-1 text-xs text-destructive" : "mt-1 text-xs text-muted-foreground"}>
-          {problem ?? "Filled in from your profile — change it here if you're reporting for someone else."}
+          {problem ?? "Uses your saved profile if you have one — change it here when reporting for someone else."}
         </p>
       </div>
     </div>
