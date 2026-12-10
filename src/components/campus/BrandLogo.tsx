@@ -16,7 +16,15 @@ export function BrandLogo() {
           </linearGradient>
         </defs>
         <circle cx="12.5" cy="13.5" r="6.25" stroke={stroke} strokeWidth="2.6" />
-        <line x1="8.1" y1="17.9" x2="4.5" y2="21.5" stroke={stroke} strokeWidth="2.8" strokeLinecap="round" />
+        <line
+          x1="8.1"
+          y1="17.9"
+          x2="4.5"
+          y2="21.5"
+          stroke={stroke}
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
         <path
           d="M15.6 10.4L18.4 7.6C20.5 5.5 23.9 5.5 26 7.6C28.1 9.7 28.1 13.1 26 15.2L22.6 18.6C20.5 20.7 17.1 20.7 15 18.6"
           stroke={stroke}

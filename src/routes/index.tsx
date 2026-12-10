@@ -1,6 +1,15 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CircleCheck, CircleHelp, Clock, Lock, MapPin, MessagesSquare, Search, UserRound } from "lucide-react";
+import {
+  CircleCheck,
+  CircleHelp,
+  Clock,
+  Lock,
+  MapPin,
+  MessagesSquare,
+  Search,
+  UserRound,
+} from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -15,7 +24,13 @@ import { VerifyDialog } from "@/components/campus/VerifyDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { itemStatusLabel, LOCATIONS, type PublicFoundItem } from "@/lib/campus";
 import { useClientId } from "@/hooks/use-client-id";
@@ -32,10 +47,22 @@ const searchSchema = z.object({
 });
 
 const WORKFLOW = [
-  { title: "Report it", text: "Choose I Lost Something or I Found Something, add a photo or a short description, the place and the time." },
-  { title: "Agents find a match", text: "Your report is read and compared with every other report. Likely matches appear under Your matches with a score." },
-  { title: "Prove it's yours", text: "Tap Verify ownership and answer 2 secret questions about hidden details. You get 3 attempts." },
-  { title: "Collect and confirm", text: "Once verified you see the photo and a safe meeting spot and time. Collect the item, then tap Mark as returned." },
+  {
+    title: "Report it",
+    text: "Choose I Lost Something or I Found Something, add a photo or a short description, the place and the time.",
+  },
+  {
+    title: "Agents find a match",
+    text: "Your report is read and compared with every other report. Likely matches appear under Your matches with a score.",
+  },
+  {
+    title: "Prove it's yours",
+    text: "Tap Verify ownership and answer 2 secret questions about hidden details. You get 3 attempts.",
+  },
+  {
+    title: "Collect and confirm",
+    text: "Once verified you see the photo and a safe meeting spot and time. Collect the item, then tap Mark as returned.",
+  },
 ] as const;
 
 export const Route = createFileRoute("/")({
@@ -63,7 +90,9 @@ export const Route = createFileRoute("/")({
       FindLink could not load right now. Please refresh the page.
     </div>
   ),
-  notFoundComponent: () => <div className="p-6 text-center text-sm text-muted-foreground">Page not found.</div>,
+  notFoundComponent: () => (
+    <div className="p-6 text-center text-sm text-muted-foreground">Page not found.</div>
+  ),
 });
 
 function Index() {
@@ -87,18 +116,26 @@ function Index() {
             <BrandLogo />
             <div className="min-w-0">
               <p className="truncate font-display text-lg font-bold leading-tight">FindLink</p>
-              <p className="truncate text-xs text-muted-foreground">Lost &amp; found · Connected by AI</p>
+              <p className="truncate text-xs text-muted-foreground">
+                Lost &amp; found · Connected by AI
+              </p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Button asChild variant="outline" size="icon" className="size-11">
-              <Link to="/community" aria-label="Community chat" title="Community chat"><MessagesSquare className="size-4" /></Link>
+              <Link to="/community" aria-label="Community chat" title="Community chat">
+                <MessagesSquare className="size-4" />
+              </Link>
             </Button>
             <Button asChild variant="outline" size="icon" className="size-11">
-              <Link to="/help" aria-label="Help and feedback" title="Help and feedback"><CircleHelp className="size-4" /></Link>
+              <Link to="/help" aria-label="Help and feedback" title="Help and feedback">
+                <CircleHelp className="size-4" />
+              </Link>
             </Button>
             <Button asChild variant="outline" size="icon" className="size-11">
-              <Link to="/profile" aria-label="Your profile" title="Your profile"><UserRound className="size-4" /></Link>
+              <Link to="/profile" aria-label="Your profile" title="Your profile">
+                <UserRound className="size-4" />
+              </Link>
             </Button>
             <NotificationsBell notes={notes} loaded={cases.isSuccess} />
           </div>
@@ -112,22 +149,35 @@ function Index() {
               <span className="size-1.5 rounded-full bg-accent" /> 4 AI agents on duty
             </p>
             <h1 className="mt-4 max-w-2xl text-3xl font-bold sm:text-4xl">
-              Lost it? Found it? <span className="text-accent">Let the agents connect the dots.</span>
+              Lost it? Found it?{" "}
+              <span className="text-accent">Let the agents connect the dots.</span>
             </h1>
             <p className="mt-3 max-w-2xl text-hero-muted">
-              Upload a photo or describe the item. Our agents read it, match it against every report, quiz the claimant with secret questions and set up a safe handover.
+              Upload a photo or describe the item. Our agents read it, match it against every
+              report, quiz the claimant with secret questions and set up a safe handover.
             </p>
           </section>
 
-          <section aria-labelledby="workflow-heading" className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+          <section
+            aria-labelledby="workflow-heading"
+            className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6"
+          >
             <h2 id="workflow-heading" className="text-xl font-semibold">
               How it works
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">Four steps from report to return. No sign-in needed.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Four steps from report to return. No sign-in needed.
+            </p>
             <ol className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {WORKFLOW.map((w, i) => (
-                <li key={w.title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border border-border bg-muted/40 p-3">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground" aria-hidden>
+                <li
+                  key={w.title}
+                  className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border border-border bg-muted/40 p-3"
+                >
+                  <span
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground"
+                    aria-hidden
+                  >
                     {i + 1}
                   </span>
                   <div className="min-w-0">
@@ -147,7 +197,10 @@ function Index() {
                 { label: "Matches found", value: stats.matches },
                 { label: "Suspicious claims blocked", value: stats.blocked },
               ].map((s) => (
-                <div key={s.label} className="rounded-xl border border-border bg-card px-4 py-3 shadow-card">
+                <div
+                  key={s.label}
+                  className="rounded-xl border border-border bg-card px-4 py-3 shadow-card"
+                >
                   <dd className="font-display text-2xl font-bold text-primary">{s.value}</dd>
                   <dt className="text-xs text-muted-foreground">{s.label}</dt>
                 </div>
@@ -157,10 +210,16 @@ function Index() {
 
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList className="grid h-14 w-full grid-cols-2 rounded-2xl bg-secondary p-1.5">
-              <TabsTrigger value="lost" className="h-11 rounded-xl text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <TabsTrigger
+                value="lost"
+                className="h-11 rounded-xl text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              >
                 I Lost Something
               </TabsTrigger>
-              <TabsTrigger value="found" className="h-11 rounded-xl text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <TabsTrigger
+                value="found"
+                className="h-11 rounded-xl text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              >
                 I Found Something
               </TabsTrigger>
             </TabsList>
@@ -169,12 +228,22 @@ function Index() {
                 <LostForm clientId={clientId} />
               </div>
               {matches.length > 0 && (
-                <section data-tour="matches" aria-labelledby="matches-heading" className="space-y-4">
+                <section
+                  data-tour="matches"
+                  aria-labelledby="matches-heading"
+                  className="space-y-4"
+                >
                   <h2 id="matches-heading" className="text-xl font-semibold">
                     Your matches
                   </h2>
                   {matches.map((m) => (
-                    <MatchCard key={m.matchId} match={m} notes={notes.filter((n) => n.matchId === m.matchId)} clientId={clientId} onVerify={() => setVerifyId(m.matchId)} />
+                    <MatchCard
+                      key={m.matchId}
+                      match={m}
+                      notes={notes.filter((n) => n.matchId === m.matchId)}
+                      clientId={clientId}
+                      onVerify={() => setVerifyId(m.matchId)}
+                    />
                   ))}
                 </section>
               )}
@@ -195,7 +264,14 @@ function Index() {
         </div>
       </main>
 
-      {verifying && clientId && <VerifyDialog key={verifying.matchId} match={verifying} clientId={clientId} onClose={() => setVerifyId(null)} />}
+      {verifying && clientId && (
+        <VerifyDialog
+          key={verifying.matchId}
+          match={verifying}
+          clientId={clientId}
+          onClose={() => setVerifyId(null)}
+        />
+      )}
     </div>
   );
 }
@@ -203,17 +279,28 @@ function Index() {
 function RecentlyReturned({ items }: { items: PublicFoundItem[] }) {
   const returned = items.filter((it) => it.status === "returned").slice(0, 5);
   return (
-    <section aria-labelledby="returned-heading" className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+    <section
+      aria-labelledby="returned-heading"
+      className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6"
+    >
       <h2 id="returned-heading" className="text-xl font-semibold">
         Recently returned
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">Items whose verified owner confirmed they collected them.</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Items whose verified owner confirmed they collected them.
+      </p>
       {returned.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-muted/40 p-3 text-sm text-muted-foreground">Nothing has been marked as returned yet. Verify a match and collect your item to be the first.</p>
+        <p className="mt-4 rounded-xl bg-muted/40 p-3 text-sm text-muted-foreground">
+          Nothing has been marked as returned yet. Verify a match and collect your item to be the
+          first.
+        </p>
       ) : (
         <ul className="mt-4 divide-y divide-border">
           {returned.map((it) => (
-            <li key={it.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-3 first:pt-0 last:pb-0">
+            <li
+              key={it.id}
+              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-3 first:pt-0 last:pb-0"
+            >
               <CircleCheck className="size-5 shrink-0 text-success" aria-hidden />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{it.title}</p>
@@ -255,7 +342,10 @@ function FoundBrowser({ items }: { items: PublicFoundItem[] }) {
     (it) =>
       (!search.place || it.location === search.place) &&
       (!search.type || it.category === search.type) &&
-      (!needle || `${it.title} ${it.publicDescription} ${it.category} ${it.brand ?? ""} ${it.location}`.toLowerCase().includes(needle)),
+      (!needle ||
+        `${it.title} ${it.publicDescription} ${it.category} ${it.brand ?? ""} ${it.location}`
+          .toLowerCase()
+          .includes(needle)),
   );
 
   return (
@@ -271,8 +361,17 @@ function FoundBrowser({ items }: { items: PublicFoundItem[] }) {
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{SEALED_NOTE}</p>
       <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={q} onChange={(e) => setFilter("q", e.target.value)} placeholder="Search found items" aria-label="Search found items" className="h-11 bg-card pl-9" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            value={q}
+            onChange={(e) => setFilter("q", e.target.value)}
+            placeholder="Search found items"
+            aria-label="Search found items"
+            className="h-11 bg-card pl-9"
+          />
         </div>
         <Select value={search.place ?? ALL} onValueChange={(v) => setFilter("place", v)}>
           <SelectTrigger aria-label="Filter by place" className="h-11 bg-card">
@@ -308,17 +407,31 @@ function FoundBrowser({ items }: { items: PublicFoundItem[] }) {
       ) : (
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((it) => (
-            <li key={it.id} className="rounded-2xl border border-border bg-card p-4 transition-shadow hover:shadow-card">
+            <li
+              key={it.id}
+              className="rounded-2xl border border-border bg-card p-4 transition-shadow hover:shadow-card"
+            >
               <div className="flex items-start justify-between gap-2">
                 <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <CategoryIcon category={it.category} className="size-5" />
                 </span>
-                <Badge variant="outline" className={it.status === "available" ? "border-accent bg-accent/20 text-accent-foreground" : it.status === "returned" ? "border-success/40 bg-success/10 text-success" : "border-border bg-muted text-muted-foreground"}>
+                <Badge
+                  variant="outline"
+                  className={
+                    it.status === "available"
+                      ? "border-accent bg-accent/20 text-accent-foreground"
+                      : it.status === "returned"
+                        ? "border-success/40 bg-success/10 text-success"
+                        : "border-border bg-muted text-muted-foreground"
+                  }
+                >
                   {itemStatusLabel(it.status)}
                 </Badge>
               </div>
               <h3 className="mt-3 truncate font-semibold">{it.title}</h3>
-              <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{it.publicDescription}</p>
+              <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                {it.publicDescription}
+              </p>
               <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <MapPin className="size-3.5" aria-hidden /> {it.location}

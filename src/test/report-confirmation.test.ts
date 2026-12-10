@@ -6,8 +6,17 @@ const { send } = vi.hoisted(() => ({ send: vi.fn() }));
 vi.mock("@/lib/email-templates/send-email", () => ({ sendTemplateEmail: send }));
 import { sendReportConfirmation } from "@/lib/report-confirmation.server";
 
-const event = { kind: "lost" as const, reportId: "report-123", contact: "Owner@example.com", name: "Riya", location: "Library", allowed: true };
-beforeEach(() => { send.mockReset(); });
+const event = {
+  kind: "lost" as const,
+  reportId: "report-123",
+  contact: "Owner@example.com",
+  name: "Riya",
+  location: "Library",
+  allowed: true,
+};
+beforeEach(() => {
+  send.mockReset();
+});
 
 describe("report confirmation rules", () => {
   it("validates email contacts without treating phones as email", () => {
@@ -32,7 +41,9 @@ describe("report confirmation rules", () => {
     send.mockResolvedValue({ sent: true });
     expect(await sendReportConfirmation({ ...event, kind: "found" })).toBe("sent");
     expect(send.mock.calls[0]?.[0]).toBe("found-report-confirmation");
-    expect(send.mock.calls[0]?.[2]).toMatchObject({ idempotencyKey: "found-report-confirmation-report-123" });
+    expect(send.mock.calls[0]?.[2]).toMatchObject({
+      idempotencyKey: "found-report-confirmation-report-123",
+    });
   });
   it("never sends to a phone-only contact or after the quota is reached", async () => {
     expect(await sendReportConfirmation({ ...event, contact: "9876543210" })).toBe("no_email");
@@ -60,11 +71,19 @@ import { confirmationBadge, reportShareText, whatsappShareUrl } from "@/lib/repo
 describe("report delivery badge and WhatsApp share", () => {
   it("labels a sent email, a pending domain and a missing address differently", () => {
     expect(confirmationBadge("sent")).toEqual({ label: "Email sent", tone: "sent" });
-    expect(confirmationBadge("pending")).toEqual({ label: "Email pending domain verification", tone: "waiting" });
+    expect(confirmationBadge("pending")).toEqual({
+      label: "Email pending domain verification",
+      tone: "waiting",
+    });
     expect(confirmationBadge("no_email").tone).toBe("none");
   });
   it("builds a WhatsApp link with the report summary and no recipient", () => {
-    const text = reportShareText({ kind: "lost", title: "Black earbuds case", location: "Canteen", link: "https://example.com" });
+    const text = reportShareText({
+      kind: "lost",
+      title: "Black earbuds case",
+      location: "Canteen",
+      link: "https://example.com",
+    });
     expect(text).toContain("Item: Black earbuds case");
     expect(text).toContain("Place: Canteen");
     const url = whatsappShareUrl(text);

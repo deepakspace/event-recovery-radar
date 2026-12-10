@@ -10,7 +10,8 @@ export function CursorLight() {
     let frame = 0;
     const hide = () => element.removeAttribute("data-active");
     const move = (event: PointerEvent) => {
-      if (!finePointer.matches || reducedMotion.matches || event.pointerType === "touch") return hide();
+      if (!finePointer.matches || reducedMotion.matches || event.pointerType === "touch")
+        return hide();
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
         element.style.setProperty("--cursor-x", `${event.clientX}px`);

@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { canPostChat, canReportChat, CHAT_REPORTS_PER_HOUR, chattingLabel, CHAT_MAX, CHAT_PER_MINUTE, chatDisplayName, chatMessageProblem, chatSchema, passcodeMatches } from "@/lib/community";
+import {
+  canPostChat,
+  canReportChat,
+  CHAT_REPORTS_PER_HOUR,
+  chattingLabel,
+  CHAT_MAX,
+  CHAT_PER_MINUTE,
+  chatDisplayName,
+  chatMessageProblem,
+  chatSchema,
+  passcodeMatches,
+} from "@/lib/community";
 
 describe("community chat rules", () => {
   it("shows Guest when no name is given", () => {

@@ -37,7 +37,10 @@ export function decideVerdict(correct: boolean[]): Verdict {
 }
 
 /** Status of a match after a graded attempt. */
-export function nextMatchStatus(verdict: Verdict, attemptsUsed: number): "verified" | "pending" | "locked" {
+export function nextMatchStatus(
+  verdict: Verdict,
+  attemptsUsed: number,
+): "verified" | "pending" | "locked" {
   if (verdict === "verified") return "verified";
   return attemptsUsed >= MAX_VERIFY_ATTEMPTS ? "locked" : "pending";
 }
@@ -56,9 +59,12 @@ export function itemStatusLabel(status: string): string {
 export function contactProblem(contact: string): string | null {
   const c = contact.trim();
   if (!c) return null;
-  if (c.includes("@")) return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) ? null : "That email address looks incomplete.";
+  if (c.includes("@"))
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c) ? null : "That email address looks incomplete.";
   const digits = c.replace(/\D/g, "");
-  return /^\+?[\d\s()-]+$/.test(c) && digits.length >= 7 && digits.length <= 15 ? null : "Enter an email address or a phone number with 7 to 15 digits.";
+  return /^\+?[\d\s()-]+$/.test(c) && digits.length >= 7 && digits.length <= 15
+    ? null
+    : "Enter an email address or a phone number with 7 to 15 digits.";
 }
 
 export function clampScore(n: number): number {

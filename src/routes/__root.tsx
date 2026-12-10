@@ -83,9 +83,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "FindLink — AI Lost & Found" },
-      { name: "description", content: "AI agents that match lost and found items on campus, verify the real owner and arrange a safe handover." },
+      {
+        name: "description",
+        content:
+          "AI agents that match lost and found items on campus, verify the real owner and arrange a safe handover.",
+      },
       { property: "og:title", content: "FindLink — AI Lost & Found" },
-      { property: "og:description", content: "AI agents that match lost and found items on campus, verify the real owner and arrange a safe handover." },
+      {
+        property: "og:description",
+        content:
+          "AI agents that match lost and found items on campus, verify the real owner and arrange a safe handover.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -16,7 +16,12 @@ export async function proofFrames(file: File): Promise<string[]> {
       video.onloadeddata = () => resolve();
       video.onerror = () => reject(new Error("This video could not be read. Try an MP4 video."));
     });
-    if (!Number.isFinite(video.duration) || video.duration <= 0 || video.duration > MAX_PROOF_VIDEO_SECONDS) throw new Error("Choose a video up to 30 seconds long.");
+    if (
+      !Number.isFinite(video.duration) ||
+      video.duration <= 0 ||
+      video.duration > MAX_PROOF_VIDEO_SECONDS
+    )
+      throw new Error("Choose a video up to 30 seconds long.");
     const canvas = document.createElement("canvas");
     const scale = Math.min(1, 768 / Math.max(video.videoWidth, video.videoHeight));
     canvas.width = Math.max(1, Math.round(video.videoWidth * scale));

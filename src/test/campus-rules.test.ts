@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canMarkReturned, clampScore, contactProblem, decideVerdict, isSurfacedMatch, nextMatchStatus } from "@/lib/campus";
+import {
+  canMarkReturned,
+  clampScore,
+  contactProblem,
+  decideVerdict,
+  isSurfacedMatch,
+  nextMatchStatus,
+} from "@/lib/campus";
 
 describe("ownership verification rules", () => {
   it("verifies only when both secret answers are correct", () => {

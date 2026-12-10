@@ -1,12 +1,30 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, ChevronDown, Clock, Loader2, Lock, Mail, MapPin, MessageSquareText, ShieldCheck, ShieldX } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Loader2,
+  Lock,
+  Mail,
+  MapPin,
+  MessageSquareText,
+  ShieldCheck,
+  ShieldX,
+} from "lucide-react";
 import { toast } from "sonner";
-
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { canMarkReturned, explainMatch, MATCH_THRESHOLD, MAX_VERIFY_ATTEMPTS, type MatchView, type NotificationView, type SignalLevel } from "@/lib/campus";
+import {
+  canMarkReturned,
+  explainMatch,
+  MATCH_THRESHOLD,
+  MAX_VERIFY_ATTEMPTS,
+  type MatchView,
+  type NotificationView,
+  type SignalLevel,
+} from "@/lib/campus";
 import { confirmReturned } from "@/lib/campus.functions";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +47,9 @@ export function HandoverPanel({ match }: { match: MatchView }) {
         Meet at {match.handover.spot}, {match.handover.timeText}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">{match.handover.instructions}</p>
-      {match.finderName && <p className="mt-1 text-sm text-muted-foreground">Handed in by {match.finderName}.</p>}
+      {match.finderName && (
+        <p className="mt-1 text-sm text-muted-foreground">Handed in by {match.finderName}.</p>
+      )}
     </div>
   );
 }
@@ -52,7 +72,8 @@ export function SimulatedMessages({ notes }: { notes: NotificationView[] }) {
       {sms && (
         <div className="rounded-xl border border-border bg-card p-3 text-sm">
           <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <MessageSquareText className="size-3.5" aria-hidden /> Simulated SMS · to {sms.recipient}
+            <MessageSquareText className="size-3.5" aria-hidden /> Simulated SMS · to{" "}
+            {sms.recipient}
           </p>
           <p className="mt-2 rounded-2xl rounded-bl-sm bg-secondary px-3 py-2">{sms.body}</p>
         </div>
@@ -72,29 +93,46 @@ function ReturnedControl({ match, clientId }: { match: MatchView; clientId: stri
     onSuccess: (res) => {
       if (!res.ok) return void toast.error(res.error);
       toast.success("Marked as returned. Glad you got it back!");
-      for (const key of ["my-cases", "found-items", "stats", "agent-logs"]) void qc.invalidateQueries({ queryKey: [key] });
+      for (const key of ["my-cases", "found-items", "stats", "agent-logs"])
+        void qc.invalidateQueries({ queryKey: [key] });
     },
     onError: () => toast.error("Could not update this item. Please try again."),
   });
   if (match.item.status === "returned") {
     return (
       <p className="flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 p-3 text-sm font-medium">
-        <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden /> Returned — you confirmed you collected this item.
+        <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden /> Returned — you
+        confirmed you collected this item.
       </p>
     );
   }
   if (!canMarkReturned(match.status, match.item.status)) return null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted p-3">
-      <p className="min-w-0 text-sm text-muted-foreground">Next step: collect it at the handover spot with your ID, then confirm here.</p>
-      <Button disabled={!clientId || mark.isPending} onClick={() => clientId && mark.mutate({ data: { clientId, matchId: match.matchId } })}>
+      <p className="min-w-0 text-sm text-muted-foreground">
+        Next step: collect it at the handover spot with your ID, then confirm here.
+      </p>
+      <Button
+        disabled={!clientId || mark.isPending}
+        onClick={() => clientId && mark.mutate({ data: { clientId, matchId: match.matchId } })}
+      >
         {mark.isPending ? <Loader2 className="animate-spin" /> : <CheckCircle2 />} Mark as returned
       </Button>
     </div>
   );
 }
 
-export function MatchCard({ match, notes, clientId, onVerify }: { match: MatchView; notes: NotificationView[]; clientId: string | null; onVerify: () => void }) {
+export function MatchCard({
+  match,
+  notes,
+  clientId,
+  onVerify,
+}: {
+  match: MatchView;
+  notes: NotificationView[];
+  clientId: string | null;
+  onVerify: () => void;
+}) {
   const verified = match.status === "verified";
   const locked = match.status === "locked";
   const claimedByOther = !verified && match.item.status !== "available";
@@ -136,15 +174,27 @@ export function MatchCard({ match, notes, clientId, onVerify }: { match: MatchVi
       <details className="group mt-4 rounded-xl border border-border bg-muted/40">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3 text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
           Why this match?
-          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+          <ChevronDown
+            className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+            aria-hidden
+          />
         </summary>
         <ul className="space-y-3 px-3 pb-3">
           {explainMatch(match.breakdown).map((s) => (
             <li key={s.key}>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                 <span className="font-medium">{s.label}</span>
-                <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", LEVEL_TONE[s.level])}>{s.level}</span>
-                <span className="ml-auto font-mono text-xs text-muted-foreground">{s.score}/100</span>
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                    LEVEL_TONE[s.level],
+                  )}
+                >
+                  {s.level}
+                </span>
+                <span className="ml-auto font-mono text-xs text-muted-foreground">
+                  {s.score}/100
+                </span>
               </div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
                 <div className="h-full rounded-full bg-primary" style={{ width: `${s.score}%` }} />
@@ -154,7 +204,9 @@ export function MatchCard({ match, notes, clientId, onVerify }: { match: MatchVi
           ))}
         </ul>
         <p className="border-t border-border px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-          The {match.confidence}% is the Matcher Agent's overall judgement, with description and appearance counting most. Only matches of {MATCH_THRESHOLD}% or more are shown. Hidden details of the found item are never revealed here.
+          The {match.confidence}% is the Matcher Agent's overall judgement, with description and
+          appearance counting most. Only matches of {MATCH_THRESHOLD}% or more are shown. Hidden
+          details of the found item are never revealed here.
         </p>
       </details>
 
@@ -162,7 +214,12 @@ export function MatchCard({ match, notes, clientId, onVerify }: { match: MatchVi
         {verified ? (
           <>
             {match.photoUrl && (
-              <img src={match.photoUrl} alt={`Finder's photo of ${match.item.title}`} loading="lazy" className="max-h-72 w-full rounded-xl border border-border object-cover" />
+              <img
+                src={match.photoUrl}
+                alt={`Finder's photo of ${match.item.title}`}
+                loading="lazy"
+                className="max-h-72 w-full rounded-xl border border-border object-cover"
+              />
             )}
             <HandoverPanel match={match} />
             <ReturnedControl match={match} clientId={clientId} />
@@ -172,7 +229,9 @@ export function MatchCard({ match, notes, clientId, onVerify }: { match: MatchVi
           <p className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm">
             <ShieldX className="size-4 shrink-0 text-destructive" aria-hidden />
             <span>
-              Locked after {MAX_VERIFY_ATTEMPTS} wrong attempts. Your report is still saved — bring your student ID to the Security Office (Main Gate) help desk and staff can review your claim in person.
+              Locked after {MAX_VERIFY_ATTEMPTS} wrong attempts. Your report is still saved — bring
+              your student ID to the Security Office (Main Gate) help desk and staff can review your
+              claim in person.
             </span>
           </p>
         ) : claimedByOther ? (

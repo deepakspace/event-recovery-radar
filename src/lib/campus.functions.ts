@@ -24,7 +24,10 @@ const image = z
   .regex(/^data:image\/(jpeg|png|webp);base64,/);
 const short = z.string().trim().max(120);
 const when = z.string().datetime();
-const contact = short.refine((v) => contactProblem(v) === null, "Enter an email address or phone number");
+const contact = short.refine(
+  (v) => contactProblem(v) === null,
+  "Enter an email address or phone number",
+);
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 

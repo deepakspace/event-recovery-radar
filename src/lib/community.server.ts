@@ -24,7 +24,8 @@ function publicClient() {
     global: {
       fetch: (input, init) => {
         const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
+          h.delete("Authorization");
         h.set("apikey", key);
         return fetch(input, { ...init, headers: h });
       },
@@ -37,13 +38,24 @@ export async function listChatMessages(clientId: string): Promise<ChatFeed> {
   const since = new Date(Date.now() - CHAT_ACTIVE_HOURS * 3_600_000).toISOString();
   const [feed, recent] = await Promise.all([
     publicClient().rpc("read_community_messages", { p_client: clientId }),
-    supabaseAdmin.from("community_messages").select("client_id").gte("created_at", since).order("created_at", { ascending: false }).limit(500),
+    supabaseAdmin
+      .from("community_messages")
+      .select("client_id")
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(500),
   ]);
   if (feed.error) throw new Error(feed.error.message);
   if (recent.error) throw new Error(recent.error.message);
   return {
     messages: feed.data
-      .map((r) => ({ id: r.id, name: r.author_name, body: r.body, createdAt: r.created_at, mine: r.mine }))
+      .map((r) => ({
+        id: r.id,
+        name: r.author_name,
+        body: r.body,
+        createdAt: r.created_at,
+        mine: r.mine,
+      }))
       .reverse(),
     chatting: new Set(recent.data.map((r) => r.client_id)).size,
   };
@@ -51,10 +63,15 @@ export async function listChatMessages(clientId: string): Promise<ChatFeed> {
 
 /** Flags a message for the moderator. One report per visitor per message; reporting twice changes nothing. */
 export async function reportChatMessage(clientId: string, messageId: string): Promise<ChatResult> {
-  const found = await supabaseAdmin.from("community_messages").select("client_id").eq("id", messageId).maybeSingle();
+  const found = await supabaseAdmin
+    .from("community_messages")
+    .select("client_id")
+    .eq("id", messageId)
+    .maybeSingle();
   if (found.error) throw found.error;
   if (!found.data) return { ok: false, error: "That message is already gone." };
-  if (found.data.client_id === clientId) return { ok: false, error: "You cannot report your own message." };
+  if (found.data.client_id === clientId)
+    return { ok: false, error: "You cannot report your own message." };
   const since = new Date(Date.now() - 3_600_000).toISOString();
   const recent = await supabaseAdmin
     .from("community_reports")
@@ -62,18 +79,27 @@ export async function reportChatMessage(clientId: string, messageId: string): Pr
     .eq("client_id", clientId)
     .gte("created_at", since);
   if (recent.error) throw recent.error;
-  if (!canReportChat(recent.count ?? 0)) return { ok: false, error: "You have reported a lot of messages. Please try again later." };
+  if (!canReportChat(recent.count ?? 0))
+    return { ok: false, error: "You have reported a lot of messages. Please try again later." };
   const { error } = await supabaseAdmin
     .from("community_reports")
-    .upsert({ message_id: messageId, client_id: clientId }, { onConflict: "message_id,client_id", ignoreDuplicates: true });
+    .upsert(
+      { message_id: messageId, client_id: clientId },
+      { onConflict: "message_id,client_id", ignoreDuplicates: true },
+    );
   if (error) throw error;
   return { ok: true };
 }
 
 export async function postChatMessage(clientId: string, input: ChatInput): Promise<ChatResult> {
-  const blocked = await supabaseAdmin.from("community_blocks").select("id").eq("client_id", clientId).maybeSingle();
+  const blocked = await supabaseAdmin
+    .from("community_blocks")
+    .select("id")
+    .eq("client_id", clientId)
+    .maybeSingle();
   if (blocked.error) throw blocked.error;
-  if (blocked.data) return { ok: false, error: "A moderator has blocked you from posting in this chat." };
+  if (blocked.data)
+    return { ok: false, error: "A moderator has blocked you from posting in this chat." };
   const since = new Date(Date.now() - 60_000).toISOString();
   const recent = await supabaseAdmin
     .from("community_messages")
@@ -119,14 +145,24 @@ export async function removeChatMessage(passcode: string, messageId: string): Pr
 export async function blockChatSender(passcode: string, messageId: string): Promise<ChatResult> {
   const problem = moderatorProblem(passcode);
   if (problem) return { ok: false, error: problem };
-  const found = await supabaseAdmin.from("community_messages").select("client_id, author_name").eq("id", messageId).maybeSingle();
+  const found = await supabaseAdmin
+    .from("community_messages")
+    .select("client_id, author_name")
+    .eq("id", messageId)
+    .maybeSingle();
   if (found.error) throw found.error;
   if (!found.data) return { ok: false, error: "That message is already gone." };
   const block = await supabaseAdmin
     .from("community_blocks")
-    .upsert({ client_id: found.data.client_id, author_name: found.data.author_name }, { onConflict: "client_id" });
+    .upsert(
+      { client_id: found.data.client_id, author_name: found.data.author_name },
+      { onConflict: "client_id" },
+    );
   if (block.error) throw block.error;
-  const removed = await supabaseAdmin.from("community_messages").delete().eq("client_id", found.data.client_id);
+  const removed = await supabaseAdmin
+    .from("community_messages")
+    .delete()
+    .eq("client_id", found.data.client_id);
   if (removed.error) throw removed.error;
   return { ok: true };
 }
@@ -153,7 +189,11 @@ export async function unblockChatSender(passcode: string, blockId: string): Prom
 /** How many people reported each message, for moderators only. */
 export async function listReportCounts(passcode: string): Promise<Record<string, number>> {
   if (moderatorProblem(passcode)) return {};
-  const { data, error } = await supabaseAdmin.from("community_reports").select("message_id").order("created_at", { ascending: false }).limit(1000);
+  const { data, error } = await supabaseAdmin
+    .from("community_reports")
+    .select("message_id")
+    .order("created_at", { ascending: false })
+    .limit(1000);
   if (error) throw error;
   const counts: Record<string, number> = {};
   for (const r of data) counts[r.message_id] = (counts[r.message_id] ?? 0) + 1;

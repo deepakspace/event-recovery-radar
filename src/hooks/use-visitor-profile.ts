@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { EMPTY_PROFILE, parseProfile, PROFILE_KEY, profileSchema, type VisitorProfile } from "@/lib/visitor-profile";
+import {
+  EMPTY_PROFILE,
+  parseProfile,
+  PROFILE_KEY,
+  profileSchema,
+  type VisitorProfile,
+} from "@/lib/visitor-profile";
 
 export function useVisitorProfile() {
   const [profile, setProfile] = useState<VisitorProfile>(EMPTY_PROFILE);

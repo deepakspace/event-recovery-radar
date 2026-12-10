@@ -7,7 +7,12 @@ import { toast } from "sonner";
 
 import { BrandLogo } from "@/components/campus/BrandLogo";
 import { CursorLight } from "@/components/campus/CursorLight";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +24,8 @@ import { FEEDBACK_MAX, FEEDBACK_TOPICS, feedbackMessageProblem } from "@/lib/fee
 import { sendFeedback } from "@/lib/feedback.functions";
 
 const TITLE = "Help & Feedback — FindLink";
-const DESCRIPTION = "Answers to common questions about reporting, matching and collecting items on FindLink, and a form to send us feedback.";
+const DESCRIPTION =
+  "Answers to common questions about reporting, matching and collecting items on FindLink, and a form to send us feedback.";
 
 const FAQ = [
   {
@@ -126,7 +132,10 @@ function Help() {
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         <p className="text-xs font-semibold text-primary-glow">SUPPORT</p>
         <h1 className="mt-2 text-3xl font-bold">Help &amp; feedback</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Quick answers about using FindLink, and a place to tell us what went wrong or what would make it better.</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+          Quick answers about using FindLink, and a place to tell us what went wrong or what would
+          make it better.
+        </p>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <section aria-labelledby="faq-heading" className="min-w-0">
@@ -136,8 +145,12 @@ function Help() {
             <Accordion type="single" collapsible className="mt-3">
               {FAQ.map((item) => (
                 <AccordionItem key={item.q} value={item.q}>
-                  <AccordionTrigger className="min-h-12 text-left text-sm">{item.q}</AccordionTrigger>
-                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground">{item.a}</AccordionContent>
+                  <AccordionTrigger className="min-h-12 text-left text-sm">
+                    {item.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+                    {item.a}
+                  </AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
@@ -145,16 +158,24 @@ function Help() {
               <MapPin className="mt-0.5 size-5 shrink-0 text-primary-glow" aria-hidden />
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold">Need help in person?</h3>
-                <p className="mt-1 text-sm text-muted-foreground">Visit the Security Office (Main Gate) help desk with your student ID.</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Visit the Security Office (Main Gate) help desk with your student ID.
+                </p>
               </div>
             </div>
           </section>
 
-          <section aria-labelledby="feedback-heading" className="min-w-0 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+          <section
+            aria-labelledby="feedback-heading"
+            className="min-w-0 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6"
+          >
             <h2 id="feedback-heading" className="text-xl font-semibold">
               Send feedback
             </h2>
-            <ul aria-label="Quick tips" className="mt-3 space-y-2 rounded-xl border border-border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
+            <ul
+              aria-label="Quick tips"
+              className="mt-3 space-y-2 rounded-xl border border-border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground"
+            >
               {TIPS.map((tip) => (
                 <li key={tip} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
                   <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-primary-glow" aria-hidden />
@@ -166,8 +187,15 @@ function Help() {
               <div role="status" className="mt-4">
                 <CheckCircle2 className="size-8 text-primary-glow" aria-hidden />
                 <p className="mt-3 font-semibold">Thanks, your message was saved.</p>
-                <p className="mt-1 text-sm text-muted-foreground">The FindLink team can now read it.</p>
-                <Button type="button" variant="outline" className="mt-4 h-12 w-full" onClick={() => setSent(false)}>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  The FindLink team can now read it.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-4 h-12 w-full"
+                  onClick={() => setSent(false)}
+                >
                   Send another message
                 </Button>
               </div>
@@ -202,7 +230,10 @@ function Help() {
                     aria-describedby="feedback-message-note"
                     placeholder="Tell us what happened or what you would like to see"
                   />
-                  <p id="feedback-message-note" className={`mt-1.5 text-xs ${messageError ? "text-destructive" : "text-muted-foreground"}`}>
+                  <p
+                    id="feedback-message-note"
+                    className={`mt-1.5 text-xs ${messageError ? "text-destructive" : "text-muted-foreground"}`}
+                  >
                     {messageError ?? `${message.trim().length} of ${FEEDBACK_MAX} characters`}
                   </p>
                 </div>
@@ -218,11 +249,18 @@ function Help() {
                     aria-invalid={contactError !== null}
                     aria-describedby="feedback-contact-note"
                   />
-                  <p id="feedback-contact-note" className={`mt-1.5 text-xs ${contactError ? "text-destructive" : "text-muted-foreground"}`}>
+                  <p
+                    id="feedback-contact-note"
+                    className={`mt-1.5 text-xs ${contactError ? "text-destructive" : "text-muted-foreground"}`}
+                  >
                     {contactError ?? "Add this only if you would like a reply."}
                   </p>
                 </div>
-                <Button type="submit" className="h-12 w-full" disabled={mutation.isPending || clientId === null}>
+                <Button
+                  type="submit"
+                  className="h-12 w-full"
+                  disabled={mutation.isPending || clientId === null}
+                >
                   <Send /> {mutation.isPending ? "Sending…" : "Send feedback"}
                 </Button>
               </form>

@@ -52,11 +52,15 @@ export const verifyModerator = createServerFn({ method: "POST" })
 
 export const removeMessage = createServerFn({ method: "POST" })
   .inputValidator((d) => onTarget.parse(d))
-  .handler(async ({ data }): Promise<ChatResult> => guarded(() => removeChatMessage(data.passcode, data.id)));
+  .handler(async ({ data }): Promise<ChatResult> =>
+    guarded(() => removeChatMessage(data.passcode, data.id)),
+  );
 
 export const blockSender = createServerFn({ method: "POST" })
   .inputValidator((d) => onTarget.parse(d))
-  .handler(async ({ data }): Promise<ChatResult> => guarded(() => blockChatSender(data.passcode, data.id)));
+  .handler(async ({ data }): Promise<ChatResult> =>
+    guarded(() => blockChatSender(data.passcode, data.id)),
+  );
 
 export const getBlockedSenders = createServerFn({ method: "POST" })
   .inputValidator((d) => moderator.parse(d))
@@ -64,11 +68,15 @@ export const getBlockedSenders = createServerFn({ method: "POST" })
 
 export const unblockSender = createServerFn({ method: "POST" })
   .inputValidator((d) => onTarget.parse(d))
-  .handler(async ({ data }): Promise<ChatResult> => guarded(() => unblockChatSender(data.passcode, data.id)));
+  .handler(async ({ data }): Promise<ChatResult> =>
+    guarded(() => unblockChatSender(data.passcode, data.id)),
+  );
 
 export const reportMessage = createServerFn({ method: "POST" })
   .inputValidator((d) => visitor.extend({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data }): Promise<ChatResult> => guarded(() => reportChatMessage(data.clientId, data.id)));
+  .handler(async ({ data }): Promise<ChatResult> =>
+    guarded(() => reportChatMessage(data.clientId, data.id)),
+  );
 
 export const getReportCounts = createServerFn({ method: "POST" })
   .inputValidator((d) => moderator.parse(d))

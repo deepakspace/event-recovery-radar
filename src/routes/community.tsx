@@ -14,10 +14,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { useClientId } from "@/hooks/use-client-id";
 import { useVisitorProfile } from "@/hooks/use-visitor-profile";
 import { CHAT_MAX, CHAT_NAME_MAX, chatMessageProblem, chattingLabel } from "@/lib/community";
-import { blockSender, getBlockedSenders, getChatMessages, getReportCounts, removeMessage, reportMessage, sendChatMessage, unblockSender, verifyModerator } from "@/lib/community.functions";
+import {
+  blockSender,
+  getBlockedSenders,
+  getChatMessages,
+  getReportCounts,
+  removeMessage,
+  reportMessage,
+  sendChatMessage,
+  unblockSender,
+  verifyModerator,
+} from "@/lib/community.functions";
 
 const TITLE = "Community chat — FindLink";
-const DESCRIPTION = "An open chat for everyone using FindLink: ask if anyone has seen your item, share where you found something, and help each other.";
+const DESCRIPTION =
+  "An open chat for everyone using FindLink: ask if anyone has seen your item, share where you found something, and help each other.";
 
 export const Route = createFileRoute("/community")({
   head: () => ({
@@ -36,7 +47,12 @@ export const Route = createFileRoute("/community")({
 const MOD_KEY = "findlink-moderator";
 
 function timeLabel(iso: string) {
-  return new Date(iso).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleString([], {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function Community() {
@@ -150,11 +166,21 @@ function Community() {
   const moderate = useMutation({
     mutationFn: (action: { kind: "remove" | "block" | "unblock"; id: string }) => {
       const data = { passcode: passcode!, id: action.id };
-      return action.kind === "remove" ? remove({ data }) : action.kind === "block" ? block({ data }) : unblock({ data });
+      return action.kind === "remove"
+        ? remove({ data })
+        : action.kind === "block"
+          ? block({ data })
+          : unblock({ data });
     },
     onSuccess: async (result, action) => {
       if (!result.ok) return void toast.error(result.error);
-      toast.success(action.kind === "remove" ? "Message removed." : action.kind === "block" ? "Sender blocked and their messages removed." : "Sender unblocked.");
+      toast.success(
+        action.kind === "remove"
+          ? "Message removed."
+          : action.kind === "block"
+            ? "Sender blocked and their messages removed."
+            : "Sender unblocked.",
+      );
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["community"] }),
         queryClient.invalidateQueries({ queryKey: ["community-blocked"] }),
@@ -199,32 +225,60 @@ function Community() {
       <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
         <p className="text-xs font-semibold text-primary-glow">COMMUNITY</p>
         <h1 className="mt-2 text-3xl font-bold">Community chat</h1>
-        <p className="mt-2 text-sm text-muted-foreground">One open chat for everyone. Ask if anyone has seen your item, or tell people where you found something.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          One open chat for everyone. Ask if anyone has seen your item, or tell people where you
+          found something.
+        </p>
 
         <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border border-primary/30 bg-primary/10 p-3">
           <ShieldAlert className="mt-0.5 size-5 shrink-0 text-primary-glow" aria-hidden />
-          <p className="min-w-0 text-sm text-muted-foreground">Everyone can read this chat. Do not post phone numbers, or the hidden details that prove an item is yours.</p>
+          <p className="min-w-0 text-sm text-muted-foreground">
+            Everyone can read this chat. Do not post phone numbers, or the hidden details that prove
+            an item is yours.
+          </p>
         </div>
 
-        <section aria-label="Messages" className="mt-4 overflow-hidden rounded-xl border border-border bg-card">
+        <section
+          aria-label="Messages"
+          className="mt-4 overflow-hidden rounded-xl border border-border bg-card"
+        >
           <p className="flex items-center gap-2 border-b border-border px-3 py-2 text-xs text-muted-foreground sm:px-4">
             <Users className="size-3.5 shrink-0" aria-hidden />
             {messages.data ? chattingLabel(messages.data.chatting) : "Loading…"}
           </p>
-          <div ref={listRef} role="log" aria-live="polite" className="h-[50vh] min-h-64 space-y-3 overflow-y-auto p-3 sm:p-4">
+          <div
+            ref={listRef}
+            role="log"
+            aria-live="polite"
+            className="h-[50vh] min-h-64 space-y-3 overflow-y-auto p-3 sm:p-4"
+          >
             {!clientId || messages.isPending ? (
               <p className="py-10 text-center text-sm text-muted-foreground">Loading messages…</p>
             ) : messages.isError ? (
-              <p className="py-10 text-center text-sm text-destructive">Messages could not be loaded. Retrying…</p>
+              <p className="py-10 text-center text-sm text-destructive">
+                Messages could not be loaded. Retrying…
+              </p>
             ) : list.length === 0 ? (
-              <p className="py-10 text-center text-sm text-muted-foreground">No messages yet. Say hello and start the conversation.</p>
+              <p className="py-10 text-center text-sm text-muted-foreground">
+                No messages yet. Say hello and start the conversation.
+              </p>
             ) : (
               list.map((m) => (
                 <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[85%] min-w-0 rounded-2xl px-3 py-2 ${m.mine ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-                    <p className={`text-xs font-semibold ${m.mine ? "opacity-80" : "text-primary-glow"}`}>{m.mine ? "You" : m.name}</p>
+                  <div
+                    className={`max-w-[85%] min-w-0 rounded-2xl px-3 py-2 ${m.mine ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+                  >
+                    <p
+                      className={`text-xs font-semibold ${m.mine ? "opacity-80" : "text-primary-glow"}`}
+                    >
+                      {m.mine ? "You" : m.name}
+                    </p>
                     <p className="mt-0.5 text-sm break-words whitespace-pre-wrap">{m.body}</p>
-                    <p className={`mt-1 text-[11px] ${m.mine ? "opacity-70" : "text-muted-foreground"}`}>{timeLabel(m.createdAt)}</p>
+                    <p
+                      className={`mt-1 text-[11px] ${m.mine ? "opacity-70" : "text-muted-foreground"}`}
+                    >
+                      {timeLabel(m.createdAt)}
+                    </p>
                     {!passcode && !m.mine && (
                       <Button
                         type="button"
@@ -244,7 +298,13 @@ function Community() {
                     )}
                     {passcode && (
                       <div className="mt-2 flex flex-wrap gap-2">
-                        <Button type="button" size="sm" variant="secondary" disabled={moderate.isPending} onClick={() => moderate.mutate({ kind: "remove", id: m.id })}>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          disabled={moderate.isPending}
+                          onClick={() => moderate.mutate({ kind: "remove", id: m.id })}
+                        >
                           <Trash2 /> Remove
                         </Button>
                         <Button
@@ -253,7 +313,12 @@ function Community() {
                           variant="destructive"
                           disabled={moderate.isPending}
                           onClick={() => {
-                            if (window.confirm(`Block ${m.mine ? "yourself" : m.name} and remove all their messages?`)) moderate.mutate({ kind: "block", id: m.id });
+                            if (
+                              window.confirm(
+                                `Block ${m.mine ? "yourself" : m.name} and remove all their messages?`,
+                              )
+                            )
+                              moderate.mutate({ kind: "block", id: m.id });
                           }}
                         >
                           <Ban /> Block sender
@@ -269,33 +334,74 @@ function Community() {
           <form onSubmit={submit} className="space-y-3 border-t border-border p-3 sm:p-4">
             <div className="space-y-1.5">
               <Label htmlFor="chat-name">Your name (optional)</Label>
-              <Input id="chat-name" value={name} maxLength={CHAT_NAME_MAX} onChange={(e) => setName(e.target.value)} placeholder="Guest" autoComplete="nickname" className="h-11" />
+              <Input
+                id="chat-name"
+                value={name}
+                maxLength={CHAT_NAME_MAX}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Guest"
+                autoComplete="nickname"
+                className="h-11"
+              />
             </div>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
               <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="chat-body">Message</Label>
-                <Textarea id="chat-body" value={body} rows={2} onChange={(e) => setBody(e.target.value)} onKeyDown={onKeyDown} placeholder="Write a message to everyone" aria-invalid={tooLong} aria-describedby="chat-count" />
+                <Textarea
+                  id="chat-body"
+                  value={body}
+                  rows={2}
+                  onChange={(e) => setBody(e.target.value)}
+                  onKeyDown={onKeyDown}
+                  placeholder="Write a message to everyone"
+                  aria-invalid={tooLong}
+                  aria-describedby="chat-count"
+                />
               </div>
-              <Button type="submit" size="icon" className="size-11 shrink-0" disabled={!!problem || !clientId || mutation.isPending} aria-label="Send message">
+              <Button
+                type="submit"
+                size="icon"
+                className="size-11 shrink-0"
+                disabled={!!problem || !clientId || mutation.isPending}
+                aria-label="Send message"
+              >
                 <Send />
               </Button>
             </div>
-            <p id="chat-count" className={`text-xs ${tooLong ? "text-destructive" : "text-muted-foreground"}`}>
-              {tooLong ? `Please keep it under ${CHAT_MAX} characters.` : `${body.trim().length}/${CHAT_MAX}`}
+            <p
+              id="chat-count"
+              className={`text-xs ${tooLong ? "text-destructive" : "text-muted-foreground"}`}
+            >
+              {tooLong
+                ? `Please keep it under ${CHAT_MAX} characters.`
+                : `${body.trim().length}/${CHAT_MAX}`}
             </p>
           </form>
         </section>
 
-        <section aria-labelledby="mod-heading" className="mt-6 rounded-xl border border-border bg-card p-3 sm:p-4">
+        <section
+          aria-labelledby="mod-heading"
+          className="mt-6 rounded-xl border border-border bg-card p-3 sm:p-4"
+        >
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <h2 id="mod-heading" className="flex min-w-0 items-center gap-2 text-sm font-semibold">
               <ShieldCheck className="size-4 shrink-0 text-primary-glow" aria-hidden />
               <span className="truncate">{passcode ? "Moderator mode is on" : "Moderator"}</span>
             </h2>
             {passcode ? (
-              <Button type="button" variant="outline" size="sm" onClick={leaveModerator}>Leave moderator mode</Button>
+              <Button type="button" variant="outline" size="sm" onClick={leaveModerator}>
+                Leave moderator mode
+              </Button>
             ) : (
-              <Button type="button" variant="outline" size="sm" aria-expanded={modOpen} onClick={() => setModOpen((v) => !v)}>Moderator sign-in</Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-expanded={modOpen}
+                onClick={() => setModOpen((v) => !v)}
+              >
+                Moderator sign-in
+              </Button>
             )}
           </div>
           {!passcode && modOpen && (
@@ -308,29 +414,56 @@ function Community() {
             >
               <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="mod-passcode">Moderator passcode</Label>
-                <Input id="mod-passcode" type="password" value={passcodeInput} onChange={(e) => setPasscodeInput(e.target.value)} autoComplete="off" className="h-11" />
+                <Input
+                  id="mod-passcode"
+                  type="password"
+                  value={passcodeInput}
+                  onChange={(e) => setPasscodeInput(e.target.value)}
+                  autoComplete="off"
+                  className="h-11"
+                />
               </div>
-              <Button type="submit" className="h-11" disabled={!passcodeInput || unlock.isPending}>Unlock</Button>
+              <Button type="submit" className="h-11" disabled={!passcodeInput || unlock.isPending}>
+                Unlock
+              </Button>
             </form>
           )}
           {passcode && (
             <div className="mt-3">
-              <p className="text-sm text-muted-foreground">Use Remove or Block sender on any message above. Messages that visitors reported are marked. Blocking also removes everything that person posted.</p>
+              <p className="text-sm text-muted-foreground">
+                Use Remove or Block sender on any message above. Messages that visitors reported are
+                marked. Blocking also removes everything that person posted.
+              </p>
               <h3 className="mt-4 text-sm font-semibold">Blocked senders</h3>
               {blocked.data && blocked.data.length > 0 ? (
                 <ul className="mt-2 space-y-2">
                   {blocked.data.map((b) => (
-                    <li key={b.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-muted px-3 py-2">
+                    <li
+                      key={b.id}
+                      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-muted px-3 py-2"
+                    >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{b.name}</p>
-                        <p className="text-xs text-muted-foreground">Blocked {timeLabel(b.createdAt)}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Blocked {timeLabel(b.createdAt)}
+                        </p>
                       </div>
-                      <Button type="button" size="sm" variant="outline" disabled={moderate.isPending} onClick={() => moderate.mutate({ kind: "unblock", id: b.id })}>Unblock</Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={moderate.isPending}
+                        onClick={() => moderate.mutate({ kind: "unblock", id: b.id })}
+                      >
+                        Unblock
+                      </Button>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-sm text-muted-foreground">{blocked.isPending ? "Loading…" : "No one is blocked."}</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {blocked.isPending ? "Loading…" : "No one is blocked."}
+                </p>
               )}
             </div>
           )}

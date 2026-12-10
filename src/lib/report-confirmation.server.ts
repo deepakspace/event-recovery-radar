@@ -3,7 +3,12 @@ import { sendTemplateEmail } from "./email-templates/send-email";
 import { reportEmail, type ConfirmationStatus } from "./report-confirmation";
 
 export async function sendReportConfirmation(event: {
-  kind: "lost" | "found"; reportId: string; contact: string; name: string; location: string; allowed: boolean;
+  kind: "lost" | "found";
+  reportId: string;
+  contact: string;
+  name: string;
+  location: string;
+  allowed: boolean;
 }): Promise<ConfirmationStatus> {
   const email = reportEmail(event.contact);
   if (!email) return "no_email";

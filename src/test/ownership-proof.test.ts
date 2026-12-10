@@ -7,7 +7,9 @@ describe("ownership proof validation", () => {
   });
   it("rejects external image URLs and more than six frames", () => {
     expect(proofFramesSchema.safeParse(["https://example.com/proof.jpg"]).success).toBe(false);
-    expect(proofFramesSchema.safeParse(Array(7).fill("data:image/jpeg;base64,YQ==")).success).toBe(false);
+    expect(proofFramesSchema.safeParse(Array(7).fill("data:image/jpeg;base64,YQ==")).success).toBe(
+      false,
+    );
   });
   it("accepts photos and supported videos but rejects other files", () => {
     expect(validateProofFile({ type: "image/jpeg", size: 100 })).toBe(null);

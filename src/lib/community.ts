@@ -12,7 +12,13 @@ export const chatSchema = z.object({
 });
 export type ChatInput = z.infer<typeof chatSchema>;
 
-export type ChatMessage = { id: string; name: string; body: string; createdAt: string; mine: boolean };
+export type ChatMessage = {
+  id: string;
+  name: string;
+  body: string;
+  createdAt: string;
+  mine: boolean;
+};
 export type ChatFeed = { messages: ChatMessage[]; chatting: number };
 
 /** "People chatting" counts everyone who posted within this many hours. */
@@ -52,7 +58,8 @@ export const MOD_PASSCODE_MIN = 12;
 export function passcodeMatches(given: string, expected: string | undefined): boolean {
   if (!expected || expected.length < MOD_PASSCODE_MIN) return false;
   let diff = given.length ^ expected.length;
-  for (let i = 0; i < expected.length; i++) diff |= (given.charCodeAt(i) || 0) ^ expected.charCodeAt(i);
+  for (let i = 0; i < expected.length; i++)
+    diff |= (given.charCodeAt(i) || 0) ^ expected.charCodeAt(i);
   return diff === 0;
 }
 

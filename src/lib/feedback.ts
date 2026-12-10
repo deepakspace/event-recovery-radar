@@ -2,7 +2,12 @@ import { z } from "zod";
 
 import { contactProblem } from "./campus";
 
-export const FEEDBACK_TOPICS = ["Problem with a report", "Verification help", "Suggestion", "Something else"] as const;
+export const FEEDBACK_TOPICS = [
+  "Problem with a report",
+  "Verification help",
+  "Suggestion",
+  "Something else",
+] as const;
 export const FEEDBACK_MIN = 10;
 export const FEEDBACK_MAX = 1000;
 /** A visitor can send this many feedback messages per hour. */
@@ -11,7 +16,11 @@ export const FEEDBACK_HOURLY_LIMIT = 5;
 export const feedbackSchema = z.object({
   topic: z.enum(FEEDBACK_TOPICS),
   message: z.string().trim().min(FEEDBACK_MIN).max(FEEDBACK_MAX),
-  contact: z.string().trim().max(120).refine((v) => contactProblem(v) === null),
+  contact: z
+    .string()
+    .trim()
+    .max(120)
+    .refine((v) => contactProblem(v) === null),
 });
 export type FeedbackInput = z.infer<typeof feedbackSchema>;
 

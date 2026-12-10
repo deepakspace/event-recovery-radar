@@ -4,7 +4,13 @@ import { Loader2, SendHorizontal, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { MAX_VERIFY_ATTEMPTS, type Handover, type MatchView } from "@/lib/campus";
 import { answerVerification, beginVerification } from "@/lib/campus.functions";
@@ -14,7 +20,15 @@ import { OwnershipProof } from "./OwnershipProof";
 type Msg = { from: "agent" | "you"; text: string; tone?: "good" | "bad" };
 type Phase = "loading" | "asking" | "grading" | "retry" | "verified" | "closed";
 
-export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; clientId: string; onClose: () => void }) {
+export function VerifyDialog({
+  match,
+  clientId,
+  onClose,
+}: {
+  match: MatchView;
+  clientId: string;
+  onClose: () => void;
+}) {
   const qc = useQueryClient();
   const begin = useServerFn(beginVerification);
   const answer = useServerFn(answerVerification);
@@ -26,7 +40,9 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
   const [attemptsLeft, setAttemptsLeft] = useState(match.attemptsLeft);
   const [proof, setProof] = useState<string[]>([]);
   const [proofBusy, setProofBusy] = useState(false);
-  const [result, setResult] = useState<{ handover: Handover; photoUrl: string | null } | null>(null);
+  const [result, setResult] = useState<{ handover: Handover; photoUrl: string | null } | null>(
+    null,
+  );
   const end = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
@@ -55,7 +71,11 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
       setPhase("asking");
     },
     onError: () => {
-      say({ from: "agent", text: "I couldn't start the check. Please close this and try again.", tone: "bad" });
+      say({
+        from: "agent",
+        text: "I couldn't start the check. Please close this and try again.",
+        tone: "bad",
+      });
       setPhase("closed");
     },
   });
@@ -75,7 +95,11 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
       setAttemptsLeft(res.data.attemptsLeft);
       if (res.data.proofReview) say({ from: "agent", text: res.data.proofReview });
       if (res.data.verdict === "verified" && res.data.handover) {
-        say({ from: "agent", text: "Verified ✓ Both answers match the sealed details. The item is unlocked for you.", tone: "good" });
+        say({
+          from: "agent",
+          text: "Verified ✓ Both answers match the sealed details. The item is unlocked for you.",
+          tone: "good",
+        });
         say({
           from: "agent",
           text: `Coordinator Agent here: meet at ${res.data.handover.spot}, ${res.data.handover.timeText}. ${res.data.handover.instructions}`,
@@ -86,10 +110,18 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
         return;
       }
       if (res.data.attemptsLeft > 0) {
-        say({ from: "agent", text: `Rejected ✗ Those answers don't match what I see on the item. Your report is still saved and you have ${res.data.attemptsLeft} attempt(s) left — take a moment to recall the detail, then try again.`, tone: "bad" });
+        say({
+          from: "agent",
+          text: `Rejected ✗ Those answers don't match what I see on the item. Your report is still saved and you have ${res.data.attemptsLeft} attempt(s) left — take a moment to recall the detail, then try again.`,
+          tone: "bad",
+        });
         setPhase("retry");
       } else {
-        say({ from: "agent", text: "Rejected ✗ This match is now locked to prevent fraud. Your report is still saved — bring your student ID to the Security Office (Main Gate) help desk and staff can review your claim in person.", tone: "bad" });
+        say({
+          from: "agent",
+          text: "Rejected ✗ This match is now locked to prevent fraud. Your report is still saved — bring your student ID to the Security Office (Main Gate) help desk and staff can review your claim in person.",
+          tone: "bad",
+        });
         setPhase("closed");
       }
     },
@@ -118,7 +150,10 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
     const next = [...answers, text];
     setAnswers(next);
     if (next.length < questions.length) {
-      say({ from: "agent", text: `Question ${next.length + 1} of ${questions.length}: ${questions[next.length] ?? ""}` });
+      say({
+        from: "agent",
+        text: `Question ${next.length + 1} of ${questions.length}: ${questions[next.length] ?? ""}`,
+      });
       return;
     }
     setPhase("grading");
@@ -128,7 +163,12 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
         matchId: match.matchId,
         answers: next,
         proof,
-        localTime: new Date().toLocaleString("en-IN", { weekday: "long", hour: "numeric", minute: "2-digit", hour12: true }),
+        localTime: new Date().toLocaleString("en-IN", {
+          weekday: "long",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }),
       },
     });
   }
@@ -147,12 +187,18 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
             <ShieldCheck className="size-5 text-primary" aria-hidden /> Ownership verification
           </DialogTitle>
           <DialogDescription>
-            {match.item.title} · {match.confidence}% match. Answers are checked privately and never shown to anyone.
+            {match.item.title} · {match.confidence}% match. Answers are checked privately and never
+            shown to anyone.
           </DialogDescription>
           {phase !== "verified" && (
             <p role="status" className="text-xs font-medium text-muted-foreground">
-              Attempts left: <span className={attemptsLeft <= 1 ? "text-destructive" : "text-foreground"}>{attemptsLeft} of {MAX_VERIFY_ATTEMPTS}</span>
-              {attemptsLeft <= 1 && attemptsLeft > 0 ? " · Forgot a detail? The help desk can review your claim in person." : ""}
+              Attempts left:{" "}
+              <span className={attemptsLeft <= 1 ? "text-destructive" : "text-foreground"}>
+                {attemptsLeft} of {MAX_VERIFY_ATTEMPTS}
+              </span>
+              {attemptsLeft <= 1 && attemptsLeft > 0
+                ? " · Forgot a detail? The help desk can review your claim in person."
+                : ""}
             </p>
           )}
         </DialogHeader>
@@ -166,7 +212,8 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
                   m.from === "you" && "rounded-br-sm bg-primary text-primary-foreground",
                   m.from === "agent" && !m.tone && "rounded-bl-sm bg-muted",
                   m.tone === "good" && "rounded-bl-sm border border-success/30 bg-success/10",
-                  m.tone === "bad" && "rounded-bl-sm border border-destructive/30 bg-destructive/10",
+                  m.tone === "bad" &&
+                    "rounded-bl-sm border border-destructive/30 bg-destructive/10",
                 )}
               >
                 {m.text}
@@ -176,21 +223,39 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
           {(phase === "loading" || phase === "grading") && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" aria-hidden />
-              {phase === "loading" ? "Verifier Agent is preparing the security check…" : "Verifier Agent is grading your answers…"}
+              {phase === "loading"
+                ? "Verifier Agent is preparing the security check…"
+                : "Verifier Agent is grading your answers…"}
             </p>
           )}
-          {result?.photoUrl && <img src={result.photoUrl} alt={`Finder's photo of ${match.item.title}`} className="max-h-64 w-full rounded-xl border border-border object-cover" />}
+          {result?.photoUrl && (
+            <img
+              src={result.photoUrl}
+              alt={`Finder's photo of ${match.item.title}`}
+              className="max-h-64 w-full rounded-xl border border-border object-cover"
+            />
+          )}
           <div ref={end} />
         </div>
 
         <div className="shrink-0 border-t border-border p-4">
-          {(phase === "asking" || phase === "retry" || phase === "grading") && <OwnershipProof disabled={phase === "grading"} onChange={setProof} onBusy={setProofBusy} />}
+          {(phase === "asking" || phase === "retry" || phase === "grading") && (
+            <OwnershipProof
+              disabled={phase === "grading"}
+              onChange={setProof}
+              onBusy={setProofBusy}
+            />
+          )}
           {phase === "retry" ? (
             <Button className="w-full" onClick={retry}>
               Try again
             </Button>
           ) : phase === "verified" || phase === "closed" ? (
-            <Button className="w-full" variant={phase === "verified" ? "default" : "secondary"} onClick={onClose}>
+            <Button
+              className="w-full"
+              variant={phase === "verified" ? "default" : "secondary"}
+              onClick={onClose}
+            >
               {phase === "verified" ? "See handover details" : "Close"}
             </Button>
           ) : (
@@ -204,7 +269,12 @@ export function VerifyDialog({ match, clientId, onClose }: { match: MatchView; c
                 disabled={phase !== "asking"}
                 autoFocus
               />
-              <Button type="submit" size="icon" disabled={phase !== "asking" || !draft.trim() || proofBusy} aria-label="Send answer">
+              <Button
+                type="submit"
+                size="icon"
+                disabled={phase !== "asking" || !draft.trim() || proofBusy}
+                aria-label="Send answer"
+              >
                 <SendHorizontal />
               </Button>
             </form>
