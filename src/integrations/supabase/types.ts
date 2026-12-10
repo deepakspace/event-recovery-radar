@@ -86,6 +86,36 @@ export type Database = {
         }
         Relationships: []
       }
+      community_reports: {
+        Row: {
+          client_id: string
+          created_at: string
+          id: string
+          message_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          id?: string
+          message_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: string
+          message_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_reports_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "community_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feedback_submissions: {
         Row: {
           client_id: string

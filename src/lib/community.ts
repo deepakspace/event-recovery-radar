@@ -13,6 +13,20 @@ export const chatSchema = z.object({
 export type ChatInput = z.infer<typeof chatSchema>;
 
 export type ChatMessage = { id: string; name: string; body: string; createdAt: string; mine: boolean };
+export type ChatFeed = { messages: ChatMessage[]; chatting: number };
+
+/** "People chatting" counts everyone who posted within this many hours. */
+export const CHAT_ACTIVE_HOURS = 24;
+export function chattingLabel(people: number): string {
+  if (people <= 0) return "No one has posted today";
+  return people === 1 ? "1 person chatting today" : `${people} people chatting today`;
+}
+
+/** A visitor can report this many messages per hour. */
+export const CHAT_REPORTS_PER_HOUR = 20;
+export function canReportChat(reportedInLastHour: number): boolean {
+  return reportedInLastHour < CHAT_REPORTS_PER_HOUR;
+}
 
 /** The name shown beside a message; an empty name becomes "Guest". */
 export function chatDisplayName(name: string): string {

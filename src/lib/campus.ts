@@ -97,6 +97,59 @@ export interface MatchBreakdown {
   time: number;
 }
 
+export type SignalLevel = "Strong" | "Partial" | "Weak";
+
+/** How a 0-100 signal score is described to the person who lost the item. */
+export function signalLevel(score: number): SignalLevel {
+  const s = clampScore(score);
+  if (s >= 70) return "Strong";
+  return s >= 40 ? "Partial" : "Weak";
+}
+
+const SIGNAL_TEXT: Record<keyof MatchBreakdown, { label: string } & Record<SignalLevel, string>> = {
+  semantic: {
+    label: "Description",
+    Strong: "It is the same kind of item you described.",
+    Partial: "It partly fits what you described.",
+    Weak: "It does not fit your description well.",
+  },
+  visual: {
+    label: "Appearance",
+    Strong: "The brand, colour and marks you described agree.",
+    Partial: "Some of the brand, colour or marks agree.",
+    Weak: "The brand, colour or marks do not agree.",
+  },
+  location: {
+    label: "Place",
+    Strong: "It was found at or right next to where you lost yours.",
+    Partial: "It was found on a likely route from where you lost yours.",
+    Weak: "It was found far from where you lost yours.",
+  },
+  time: {
+    label: "Time",
+    Strong: "It was found soon after you lost yours.",
+    Partial: "The timing is possible but not close.",
+    Weak: "The timing does not fit well.",
+  },
+};
+
+export interface MatchSignal {
+  key: keyof MatchBreakdown;
+  label: string;
+  score: number;
+  level: SignalLevel;
+  text: string;
+}
+
+/** Plain-language reasons behind a match score. Uses only the four public scores, never hidden item details. */
+export function explainMatch(breakdown: MatchBreakdown): MatchSignal[] {
+  return (["semantic", "visual", "location", "time"] as const).map((key) => {
+    const score = clampScore(breakdown[key]);
+    const level = signalLevel(score);
+    return { key, label: SIGNAL_TEXT[key].label, score, level, text: SIGNAL_TEXT[key][level] };
+  });
+}
+
 export interface Handover {
   spot: string;
   timeText: string;

@@ -16,3 +16,9 @@
 - [x] Clearer verification: what stays sealed, attempts left, help-desk fallback, mark as returned
 - [x] Lost-form polish: clear sample, contact validation, mobile-friendly fields
 - [x] Label the shared live feed as sample activity
+- [x] Community chat open to everyone, with passcode moderator tools
+- [ ] Moderator passcode (waiting for the owner to add MODERATOR_PASSCODE)
+- [x] Explain each match: plain-language reasons per signal
+- [x] Better community chat: report a message, people chatting count
+- [x] Recently returned list on the home page
+- [x] Home page polish: touch sizes, spacing, keyboard focus

@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CircleHelp, Clock, Lock, MapPin, MessagesSquare, Search, UserRound } from "lucide-react";
+import { CircleCheck, CircleHelp, Clock, Lock, MapPin, MessagesSquare, Search, UserRound } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -82,7 +82,7 @@ function Index() {
     <div className="min-h-screen">
       <CursorLight />
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <BrandLogo />
             <div className="min-w-0">
@@ -90,14 +90,14 @@ function Index() {
               <p className="truncate text-xs text-muted-foreground">Lost &amp; found · Connected by AI</p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button asChild variant="outline" size="icon">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Button asChild variant="outline" size="icon" className="size-11">
               <Link to="/community" aria-label="Community chat" title="Community chat"><MessagesSquare className="size-4" /></Link>
             </Button>
-            <Button asChild variant="outline" size="icon">
+            <Button asChild variant="outline" size="icon" className="size-11">
               <Link to="/help" aria-label="Help and feedback" title="Help and feedback"><CircleHelp className="size-4" /></Link>
             </Button>
-            <Button asChild variant="outline" size="icon">
+            <Button asChild variant="outline" size="icon" className="size-11">
               <Link to="/profile" aria-label="Your profile" title="Your profile"><UserRound className="size-4" /></Link>
             </Button>
             <NotificationsBell notes={notes} loaded={cases.isSuccess} />
@@ -187,6 +187,7 @@ function Index() {
           </Tabs>
 
           <FoundBrowser items={items} />
+          <RecentlyReturned items={items} />
         </div>
 
         <div className="lg:sticky lg:top-[5.25rem] lg:self-start">
@@ -196,6 +197,35 @@ function Index() {
 
       {verifying && clientId && <VerifyDialog key={verifying.matchId} match={verifying} clientId={clientId} onClose={() => setVerifyId(null)} />}
     </div>
+  );
+}
+
+function RecentlyReturned({ items }: { items: PublicFoundItem[] }) {
+  const returned = items.filter((it) => it.status === "returned").slice(0, 5);
+  return (
+    <section aria-labelledby="returned-heading" className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+      <h2 id="returned-heading" className="text-xl font-semibold">
+        Recently returned
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">Items whose verified owner confirmed they collected them.</p>
+      {returned.length === 0 ? (
+        <p className="mt-4 rounded-xl bg-muted/40 p-3 text-sm text-muted-foreground">Nothing has been marked as returned yet. Verify a match and collect your item to be the first.</p>
+      ) : (
+        <ul className="mt-4 divide-y divide-border">
+          {returned.map((it) => (
+            <li key={it.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <CircleCheck className="size-5 shrink-0 text-success" aria-hidden />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{it.title}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  Found at {it.location} · back with its owner
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -242,10 +272,10 @@ function FoundBrowser({ items }: { items: PublicFoundItem[] }) {
       <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_11rem_11rem]">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={q} onChange={(e) => setFilter("q", e.target.value)} placeholder="Search found items" aria-label="Search found items" className="bg-card pl-9" />
+          <Input value={q} onChange={(e) => setFilter("q", e.target.value)} placeholder="Search found items" aria-label="Search found items" className="h-11 bg-card pl-9" />
         </div>
         <Select value={search.place ?? ALL} onValueChange={(v) => setFilter("place", v)}>
-          <SelectTrigger aria-label="Filter by place" className="bg-card">
+          <SelectTrigger aria-label="Filter by place" className="h-11 bg-card">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -258,7 +288,7 @@ function FoundBrowser({ items }: { items: PublicFoundItem[] }) {
           </SelectContent>
         </Select>
         <Select value={search.type ?? ALL} onValueChange={(v) => setFilter("type", v)}>
-          <SelectTrigger aria-label="Filter by type" className="bg-card">
+          <SelectTrigger aria-label="Filter by type" className="h-11 bg-card">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

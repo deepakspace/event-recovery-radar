@@ -1,23 +1,22 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Clock, Loader2, Lock, Mail, MapPin, MessageSquareText, ShieldCheck, ShieldX } from "lucide-react";
+import { CheckCircle2, ChevronDown, Clock, Loader2, Lock, Mail, MapPin, MessageSquareText, ShieldCheck, ShieldX } from "lucide-react";
 import { toast } from "sonner";
 
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { canMarkReturned, MAX_VERIFY_ATTEMPTS, type MatchView, type NotificationView } from "@/lib/campus";
+import { canMarkReturned, explainMatch, MATCH_THRESHOLD, MAX_VERIFY_ATTEMPTS, type MatchView, type NotificationView, type SignalLevel } from "@/lib/campus";
 import { confirmReturned } from "@/lib/campus.functions";
 import { cn } from "@/lib/utils";
 
 import { CategoryIcon, TimeAgo } from "./bits";
 
-const BARS: { key: keyof MatchView["breakdown"]; label: string }[] = [
-  { key: "semantic", label: "Description" },
-  { key: "visual", label: "Visual" },
-  { key: "location", label: "Location" },
-  { key: "time", label: "Time" },
-];
+const LEVEL_TONE: Record<SignalLevel, string> = {
+  Strong: "bg-success/15 text-success",
+  Partial: "bg-primary/15 text-primary-glow",
+  Weak: "bg-muted text-muted-foreground",
+};
 
 export function HandoverPanel({ match }: { match: MatchView }) {
   if (!match.handover) return null;
@@ -134,19 +133,30 @@ export function MatchCard({ match, notes, clientId, onVerify }: { match: MatchVi
         {match.reasoning}
       </p>
 
-      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-        {BARS.map((b) => (
-          <div key={b.key}>
-            <dt className="flex justify-between text-[11px] text-muted-foreground">
-              <span>{b.label}</span>
-              <span className="font-mono">{match.breakdown[b.key]}</span>
-            </dt>
-            <dd className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${match.breakdown[b.key]}%` }} />
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <details className="group mt-4 rounded-xl border border-border bg-muted/40">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-3 text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+          Why this match?
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <ul className="space-y-3 px-3 pb-3">
+          {explainMatch(match.breakdown).map((s) => (
+            <li key={s.key}>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                <span className="font-medium">{s.label}</span>
+                <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", LEVEL_TONE[s.level])}>{s.level}</span>
+                <span className="ml-auto font-mono text-xs text-muted-foreground">{s.score}/100</span>
+              </div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+                <div className="h-full rounded-full bg-primary" style={{ width: `${s.score}%` }} />
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{s.text}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="border-t border-border px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+          The {match.confidence}% is the Matcher Agent's overall judgement, with description and appearance counting most. Only matches of {MATCH_THRESHOLD}% or more are shown. Hidden details of the found item are never revealed here.
+        </p>
+      </details>
 
       <div className="mt-4 space-y-3">
         {verified ? (

@@ -1,14 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { chatSchema, type BlockedSender, type ChatMessage } from "./community";
+import { chatSchema, type BlockedSender, type ChatFeed } from "./community";
 import {
   blockChatSender,
   checkModerator,
   listBlockedSenders,
   listChatMessages,
+  listReportCounts,
   postChatMessage,
   removeChatMessage,
+  reportChatMessage,
   unblockChatSender,
   type ChatResult,
 } from "./community.server";
@@ -17,7 +19,7 @@ const visitor = z.object({ clientId: z.string().uuid() });
 
 export const getChatMessages = createServerFn({ method: "GET" })
   .inputValidator((d) => visitor.parse(d))
-  .handler(async ({ data }): Promise<ChatMessage[]> => listChatMessages(data.clientId));
+  .handler(async ({ data }): Promise<ChatFeed> => listChatMessages(data.clientId));
 
 export const sendChatMessage = createServerFn({ method: "POST" })
   .inputValidator((d) => chatSchema.extend(visitor.shape).parse(d))
@@ -63,3 +65,11 @@ export const getBlockedSenders = createServerFn({ method: "POST" })
 export const unblockSender = createServerFn({ method: "POST" })
   .inputValidator((d) => onTarget.parse(d))
   .handler(async ({ data }): Promise<ChatResult> => guarded(() => unblockChatSender(data.passcode, data.id)));
+
+export const reportMessage = createServerFn({ method: "POST" })
+  .inputValidator((d) => visitor.extend({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }): Promise<ChatResult> => guarded(() => reportChatMessage(data.clientId, data.id)));
+
+export const getReportCounts = createServerFn({ method: "POST" })
+  .inputValidator((d) => moderator.parse(d))
+  .handler(async ({ data }): Promise<Record<string, number>> => listReportCounts(data.passcode));
