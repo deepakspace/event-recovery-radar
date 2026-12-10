@@ -7,3 +7,4 @@
 - [x] Show accurate sender-email setup snapshot in the live feed
 - [x] Add optional photo and video proof to ownership verification
 - [x] Remove the demo guide
+- [x] Fix only the two selected unrestricted found-item and agent-log access findings

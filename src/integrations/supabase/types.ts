@@ -263,7 +263,31 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      read_public_agent_logs: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          agent: string
+          created_at: string
+          id: number
+          message: string
+          status: string
+        }[]
+      }
+      read_public_found_items: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          brand: string
+          category: string
+          created_at: string
+          found_at: string
+          id: string
+          location: string
+          primary_color: string
+          public_description: string
+          status: string
+          title: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

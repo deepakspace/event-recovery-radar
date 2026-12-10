@@ -344,20 +344,14 @@ function dataUrlToBytes(dataUrl: string): { bytes: Uint8Array; contentType: stri
 
 export async function listFoundItems(): Promise<PublicFoundItem[]> {
   const { data, error } = await publicClient()
-    .from("found_items")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(60);
+    .rpc("read_public_found_items");
   if (error) throw new Error(error.message);
   return data.map(toPublicItem);
 }
 
 export async function listAgentLogs(): Promise<AgentLog[]> {
   const { data, error } = await publicClient()
-    .from("agent_logs")
-    .select("*")
-    .order("id", { ascending: false })
-    .limit(80);
+    .rpc("read_public_agent_logs");
   if (error) throw new Error(error.message);
   return data
     .map((r) => ({ id: r.id, agent: r.agent, message: r.message, status: r.status, createdAt: r.created_at }))

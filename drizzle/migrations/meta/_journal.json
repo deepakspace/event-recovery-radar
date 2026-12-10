@@ -8,6 +8,13 @@
       "when": 1796879057749,
       "tag": "0000_campustrace_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796882269327,
+      "tag": "0001_restrict_public_found_items_and_agent_logs",
+      "breakpoints": true
     }
   ]
 }

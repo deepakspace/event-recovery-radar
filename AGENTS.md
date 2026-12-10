@@ -41,3 +41,4 @@ use the editor.
 - Found-item search and filters live in the `/` route's URL search params (`q`, `place`, `type`), all optional. Why: shareable, survives reload.
 - Optional ownership proof is reviewed server-side separately from secret-answer grading; videos contribute three browser-extracted still frames and no media is persisted. Why: supplemental evidence must not bypass the two-answer ownership rule or expose private uploads.
 - Sender-email status is an explicitly dated snapshot of Lovable's email-domain check, not a live verification API; update it only from a real check and never infer readiness from a domain name. Why: no supported in-app domain-status endpoint is available.
+- Public found-item and agent-feed reads use fixed-column, bounded database functions via the publishable client; their base tables have no visitor grants or read policies. Why: public browsing must not allow unrestricted direct table queries or expose future columns.
