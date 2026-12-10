@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  REPORTS_PER_HOUR,
   canMarkReturned,
+  canSubmitReport,
   clampScore,
   contactProblem,
   decideVerdict,
@@ -57,5 +59,14 @@ describe("report contact", () => {
     expect(contactProblem("riya@college")).not.toBeNull();
     expect(contactProblem("call me")).not.toBeNull();
     expect(contactProblem("12345")).not.toBeNull();
+  });
+});
+
+describe("report limit", () => {
+  it("allows 10 reports an hour per visitor and refuses the next one", () => {
+    expect(REPORTS_PER_HOUR).toBe(10);
+    expect(canSubmitReport(0)).toBe(true);
+    expect(canSubmitReport(9)).toBe(true);
+    expect(canSubmitReport(10)).toBe(false);
   });
 });

@@ -12,18 +12,33 @@ import { loadEnv } from "vite";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
-  plugins: [{
-    name: "email-server-env",
-    config(_config, { mode }) {
-      Object.assign(process.env, loadEnv(mode, process.cwd(), ""));
+  plugins: [
+    {
+      name: "email-server-env",
+      config(_config, { mode }) {
+        Object.assign(process.env, loadEnv(mode, process.cwd(), ""));
+      },
     },
-  }],
+  ],
   vite: {
     resolve: {
       alias: [
-        { find: "entities/lib/decode.js", replacement: fileURLToPath(new URL("./node_modules/entities/lib/decode.js", import.meta.url)) },
-        { find: "entities/lib/encode.js", replacement: fileURLToPath(new URL("./node_modules/entities/lib/encode.js", import.meta.url)) },
-        { find: /^entities$/, replacement: fileURLToPath(new URL("./node_modules/entities", import.meta.url)) },
+        {
+          find: "entities/lib/decode.js",
+          replacement: fileURLToPath(
+            new URL("./node_modules/entities/lib/decode.js", import.meta.url),
+          ),
+        },
+        {
+          find: "entities/lib/encode.js",
+          replacement: fileURLToPath(
+            new URL("./node_modules/entities/lib/encode.js", import.meta.url),
+          ),
+        },
+        {
+          find: /^entities$/,
+          replacement: fileURLToPath(new URL("./node_modules/entities", import.meta.url)),
+        },
       ],
     },
   },

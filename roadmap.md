@@ -22,3 +22,4 @@
 - [x] Better community chat: report a message, people chatting count
 - [x] Recently returned list on the home page
 - [x] Home page polish: touch sizes, spacing, keyboard focus
+- [x] Quality audit: accessibility fixes, input tests, unused parts removed, agent file split, hourly report limit, start-to-finish recovery test

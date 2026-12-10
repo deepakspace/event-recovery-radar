@@ -192,3 +192,16 @@ export interface CampusStats {
   matches: number;
   blocked: number;
 }
+
+/** Ad-hoc cap on new lost or found reports per visitor; not a substitute for real rate limiting. */
+export const REPORTS_PER_HOUR = 10;
+export const REPORT_WINDOW_MINUTES = 60;
+
+/** `recentReports` counts the visitor's reports already filed inside the window. */
+export function canSubmitReport(recentReports: number): boolean {
+  return recentReports < REPORTS_PER_HOUR;
+}
+
+export function reportLimitMessage(): string {
+  return `You have reached the limit of ${REPORTS_PER_HOUR} reports per hour. Please try again later.`;
+}
