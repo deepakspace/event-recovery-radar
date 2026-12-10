@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { resetMyDemo } from "@/lib/campus.functions";
 import { agentLogsQuery } from "@/lib/campus.queries";
 import { cn } from "@/lib/utils";
-import { EmailSetupStatus } from "./EmailSetupStatus";
 
 const AGENTS: { name: string; short: string; icon: LucideIcon; text: string; bg: string }[] = [
   { name: "Vision Agent", short: "Vision", icon: Eye, text: "text-agent-vision", bg: "bg-agent-vision" },
@@ -104,7 +103,6 @@ export function AgentFeed({ clientId }: { clientId: string | null }) {
         Anonymised agent steps from everyone trying the demo, not only you. No names, contacts or hidden details appear here.
       </p>
 
-      <EmailSetupStatus />
 
       <div ref={scroller} role="log" aria-live="polite" className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-3">
         {logs.length === 0 ? (
