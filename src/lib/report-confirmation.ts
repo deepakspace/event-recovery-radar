@@ -24,3 +24,35 @@ export function confirmationMessage(status: ConfirmationStatus): string {
   };
   return messages[status];
 }
+
+export type ConfirmationTone = "sent" | "waiting" | "none";
+
+/** Short delivery badge shown on a report confirmation. */
+export function confirmationBadge(status: ConfirmationStatus): { label: string; tone: ConfirmationTone } {
+  const badges: Record<ConfirmationStatus, { label: string; tone: ConfirmationTone }> = {
+    sent: { label: "Email sent", tone: "sent" },
+    pending: { label: "Email pending domain verification", tone: "waiting" },
+    limited: { label: "Email temporarily limited", tone: "waiting" },
+    suppressed: { label: "Email not sent", tone: "none" },
+    no_email: { label: "No email address given", tone: "none" },
+    failed: { label: "Email not sent", tone: "none" },
+    disabled: { label: "Email turned off", tone: "none" },
+  };
+  return badges[status];
+}
+
+/** Summary a reporter can send themselves or a friend. Only public details go in it. */
+export function reportShareText(report: { kind: "lost" | "found"; title: string; location: string; link: string }): string {
+  const lines = [
+    report.kind === "lost" ? "FindLink: my lost-item report is registered." : "FindLink: I handed in a found item.",
+    `Item: ${report.title.trim() || "Not named"}`,
+    `Place: ${report.location.trim() || "Not given"}`,
+    report.kind === "lost" ? `Check matches in the same browser: ${report.link}` : `The owner can claim it here: ${report.link}`,
+  ];
+  return lines.join("\n");
+}
+
+/** Opens WhatsApp with the text ready; the person picks who to send it to. */
+export function whatsappShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}

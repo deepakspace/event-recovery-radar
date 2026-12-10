@@ -55,3 +55,20 @@ describe("report confirmation rules", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 });
+import { confirmationBadge, reportShareText, whatsappShareUrl } from "@/lib/report-confirmation";
+
+describe("report delivery badge and WhatsApp share", () => {
+  it("labels a sent email, a pending domain and a missing address differently", () => {
+    expect(confirmationBadge("sent")).toEqual({ label: "Email sent", tone: "sent" });
+    expect(confirmationBadge("pending")).toEqual({ label: "Email pending domain verification", tone: "waiting" });
+    expect(confirmationBadge("no_email").tone).toBe("none");
+  });
+  it("builds a WhatsApp link with the report summary and no recipient", () => {
+    const text = reportShareText({ kind: "lost", title: "Black earbuds case", location: "Canteen", link: "https://example.com" });
+    expect(text).toContain("Item: Black earbuds case");
+    expect(text).toContain("Place: Canteen");
+    const url = whatsappShareUrl(text);
+    expect(url.startsWith("https://wa.me/?text=")).toBe(true);
+    expect(decodeURIComponent(url.split("text=")[1] ?? "")).toBe(text);
+  });
+});

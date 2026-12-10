@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Camera, Eraser, ImagePlus, Loader2, Lock, SearchX, Sparkles, X } from "lucide-react";
+import { Camera, Eraser, ImagePlus, Loader2, Lock, MessageCircle, SearchX, Sparkles, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { contactProblem, LOCATIONS } from "@/lib/campus";
 import { submitFound, submitLost } from "@/lib/campus.functions";
 import { fileToJpegDataUrl } from "@/lib/image";
-import { confirmationMessage, type ConfirmationStatus } from "@/lib/report-confirmation";
+import { confirmationBadge, confirmationMessage, reportShareText, whatsappShareUrl, type ConfirmationStatus } from "@/lib/report-confirmation";
 import { useVisitorProfile } from "@/hooks/use-visitor-profile";
 
 import { toLocalInputValue } from "./bits";
@@ -138,7 +138,7 @@ export function FoundForm({ clientId }: { clientId: string | null }) {
   const [when, setWhen] = useNowInput();
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
-  const [done, setDone] = useState<{ title: string; alerts: number; confirmation: ConfirmationStatus } | null>(null);
+  const [done, setDone] = useState<{ title: string; alerts: number; confirmation: ConfirmationStatus; location: string } | null>(null);
 
   const mutation = useMutation({
     mutationFn: send,
@@ -147,7 +147,7 @@ export function FoundForm({ clientId }: { clientId: string | null }) {
         toast.error(res.error);
         return;
       }
-      setDone({ title: res.data.item.title, alerts: res.data.alerts, confirmation: res.data.confirmation });
+      setDone({ title: res.data.item.title, alerts: res.data.alerts, confirmation: res.data.confirmation, location });
       setImage(null);
       setNote("");
       void qc.invalidateQueries({ queryKey: ["found-items"] });
@@ -190,8 +190,32 @@ export function FoundForm({ clientId }: { clientId: string | null }) {
           </p>
         </div>
       )}
-      {done && <p role="status" className="text-sm text-muted-foreground">{confirmationMessage(done.confirmation)}</p>}
+      {done && <ConfirmationNotice kind="found" status={done.confirmation} title={done.title} location={done.location} />}
     </form>
+  );
+}
+
+const BADGE_TONE = {
+  sent: "border-success/40 bg-success/10 text-success",
+  waiting: "border-primary/40 bg-primary/10 text-primary-glow",
+  none: "border-border bg-muted text-muted-foreground",
+} as const;
+
+/** Shown after a report is saved, so it only ever renders in the browser. */
+function ConfirmationNotice(props: { kind: "lost" | "found"; status: ConfirmationStatus; title: string; location: string }) {
+  const badge = confirmationBadge(props.status);
+  const share = whatsappShareUrl(reportShareText({ kind: props.kind, title: props.title, location: props.location, link: window.location.origin }));
+  return (
+    <div role="status" className="space-y-3 rounded-xl border border-border bg-muted/40 p-4 text-sm">
+      <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${BADGE_TONE[badge.tone]}`}>{badge.label}</span>
+      <p className="text-muted-foreground">{confirmationMessage(props.status)}</p>
+      <Button asChild variant="outline" className="h-11 w-full sm:w-auto">
+        <a href={share} target="_blank" rel="noopener noreferrer">
+          <MessageCircle /> Share on WhatsApp
+        </a>
+      </Button>
+      <p className="text-xs text-muted-foreground">Opens WhatsApp with a summary ready. You choose who to send it to.</p>
+    </div>
   );
 }
 
@@ -212,7 +236,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [noMatch, setNoMatch] = useState(false);
-  const [confirmation, setConfirmation] = useState<ConfirmationStatus | null>(null);
+  const [confirmation, setConfirmation] = useState<{ status: ConfirmationStatus; title: string; location: string } | null>(null);
 
   const mutation = useMutation({
     mutationFn: send,
@@ -222,7 +246,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
         return;
       }
       const top = res.data.matches[0];
-      setConfirmation(res.data.confirmation);
+      setConfirmation({ status: res.data.confirmation, title: res.data.lostTitle, location });
       setNoMatch(!top);
       if (top) toast.success(`${top.confidence}% match found: ${top.item.title}`);
       setImage(null);
@@ -298,7 +322,7 @@ export function LostForm({ clientId }: { clientId: string | null }) {
         {mutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
         {mutation.isPending ? "Agents are searching found items…" : "Find my item"}
       </Button>
-      {confirmation && <p role="status" className="text-sm text-muted-foreground">{confirmationMessage(confirmation)}</p>}
+      {confirmation && <ConfirmationNotice kind="lost" status={confirmation.status} title={confirmation.title} location={confirmation.location} />}
       {noMatch && (
         <div role="status" className="flex gap-3 rounded-xl border border-border bg-muted p-4 text-sm">
           <SearchX className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />

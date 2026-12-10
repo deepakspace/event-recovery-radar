@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, CheckCircle2, MapPin, Send } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Lightbulb, MapPin, Send } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -50,6 +50,12 @@ const FAQ = [
     q: "Do I need an account?",
     a: "No. Your reports are tied to this browser, so use the same browser and device to come back to them.",
   },
+] as const;
+
+const TIPS = [
+  `Verification asks 2 secret questions and gives you ${MAX_VERIFY_ATTEMPTS} attempts.`,
+  "Out of attempts? Take your student ID to the Security Office (Main Gate) help desk.",
+  "Your reports stay in this browser, so come back on the same device.",
 ] as const;
 
 export const Route = createFileRoute("/help")({
@@ -148,6 +154,14 @@ function Help() {
             <h2 id="feedback-heading" className="text-xl font-semibold">
               Send feedback
             </h2>
+            <ul aria-label="Quick tips" className="mt-3 space-y-2 rounded-xl border border-border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">
+              {TIPS.map((tip) => (
+                <li key={tip} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
+                  <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-primary-glow" aria-hidden />
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ul>
             {sent ? (
               <div role="status" className="mt-4">
                 <CheckCircle2 className="size-8 text-primary-glow" aria-hidden />
