@@ -11,8 +11,8 @@ export function BrandLogo() {
       <svg viewBox="0 0 32 32" className="size-8" fill="none">
         <defs>
           <linearGradient id={grad} x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="100%" stopColor="#2563EB" />
+            <stop offset="0%" stopColor="#FDE047" />
+            <stop offset="100%" stopColor="#EAB308" />
           </linearGradient>
         </defs>
         <circle cx="12.5" cy="13.5" r="6.25" stroke={stroke} strokeWidth="2.6" />

@@ -3,7 +3,7 @@ import { Body, Container, Head, Heading, Html, Preview, Section, Text } from "@r
 export interface ReportEmailProps { name?: string; reportId?: string; location?: string }
 
 // Email-safe counterparts of the site's primary/accent tokens.
-const colors = { page: "#ffffff", primary: "#007dec", accent: "#007dec", ink: "#16181b", muted: "#5b6272", border: "#e4e5eb" };
+const colors = { page: "#ffffff", primary: "#16181b", accent: "#eab308", ink: "#16181b", muted: "#5b6272", border: "#e4e5eb" };
 
 export function ReportEmail({ kind, name, reportId, location }: ReportEmailProps & { kind: "lost" | "found" }) {
   return (
