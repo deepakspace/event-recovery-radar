@@ -39,6 +39,28 @@ export type Database = {
         }
         Relationships: []
       }
+      community_blocks: {
+        Row: {
+          author_name: string
+          client_id: string
+          created_at: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_name: string
+          client_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          author_name?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
       community_messages: {
         Row: {
           author_name: string

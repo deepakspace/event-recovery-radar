@@ -1,8 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { chatSchema, type ChatMessage } from "./community";
-import { listChatMessages, postChatMessage, type ChatResult } from "./community.server";
+import { chatSchema, type BlockedSender, type ChatMessage } from "./community";
+import {
+  blockChatSender,
+  checkModerator,
+  listBlockedSenders,
+  listChatMessages,
+  postChatMessage,
+  removeChatMessage,
+  unblockChatSender,
+  type ChatResult,
+} from "./community.server";
 
 const visitor = z.object({ clientId: z.string().uuid() });
 
@@ -21,3 +30,36 @@ export const sendChatMessage = createServerFn({ method: "POST" })
       return { ok: false, error: "We could not send your message. Please try again." };
     }
   });
+
+const moderator = z.object({ passcode: z.string().min(1).max(200) });
+const onTarget = moderator.extend({ id: z.string().uuid() });
+const FAILED: ChatResult = { ok: false, error: "That did not work. Please try again." };
+
+async function guarded(run: () => Promise<ChatResult>): Promise<ChatResult> {
+  try {
+    return await run();
+  } catch (err) {
+    console.error(err);
+    return FAILED;
+  }
+}
+
+export const verifyModerator = createServerFn({ method: "POST" })
+  .inputValidator((d) => moderator.parse(d))
+  .handler(async ({ data }): Promise<ChatResult> => guarded(() => checkModerator(data.passcode)));
+
+export const removeMessage = createServerFn({ method: "POST" })
+  .inputValidator((d) => onTarget.parse(d))
+  .handler(async ({ data }): Promise<ChatResult> => guarded(() => removeChatMessage(data.passcode, data.id)));
+
+export const blockSender = createServerFn({ method: "POST" })
+  .inputValidator((d) => onTarget.parse(d))
+  .handler(async ({ data }): Promise<ChatResult> => guarded(() => blockChatSender(data.passcode, data.id)));
+
+export const getBlockedSenders = createServerFn({ method: "POST" })
+  .inputValidator((d) => moderator.parse(d))
+  .handler(async ({ data }): Promise<BlockedSender[]> => listBlockedSenders(data.passcode));
+
+export const unblockSender = createServerFn({ method: "POST" })
+  .inputValidator((d) => onTarget.parse(d))
+  .handler(async ({ data }): Promise<ChatResult> => guarded(() => unblockChatSender(data.passcode, data.id)));
