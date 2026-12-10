@@ -1,8 +1,28 @@
+import { useId } from "react";
+
 export function BrandLogo() {
+  const grad = useId();
+  const stroke = `url(#${grad})`;
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground" aria-hidden="true">
-      <svg viewBox="0 0 40 40" className="size-8" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 23l6-6M14 20l-2 2a6 6 0 008.5 8.5l4-4a6 6 0 000-8.5M26 20l2-2a6 6 0 00-8.5-8.5l-4 4a6 6 0 000 8.5M28 28l6 6" />
+    <span
+      className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 32 32" className="size-8" fill="none">
+        <defs>
+          <linearGradient id={grad} x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#38BDF8" />
+            <stop offset="100%" stopColor="#2563EB" />
+          </linearGradient>
+        </defs>
+        <circle cx="12.5" cy="13.5" r="6.25" stroke={stroke} strokeWidth="2.6" />
+        <line x1="8.1" y1="17.9" x2="4.5" y2="21.5" stroke={stroke} strokeWidth="2.8" strokeLinecap="round" />
+        <path
+          d="M15.6 10.4L18.4 7.6C20.5 5.5 23.9 5.5 26 7.6C28.1 9.7 28.1 13.1 26 15.2L22.6 18.6C20.5 20.7 17.1 20.7 15 18.6"
+          stroke={stroke}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
       </svg>
     </span>
   );
