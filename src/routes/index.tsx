@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Clock, Lock, MapPin, Search, UserRound } from "lucide-react";
+import { CircleHelp, Clock, Lock, MapPin, Search, UserRound } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -91,6 +91,9 @@ function Index() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <Button asChild variant="outline" size="icon">
+              <Link to="/help" aria-label="Help and feedback" title="Help and feedback"><CircleHelp className="size-4" /></Link>
+            </Button>
             <Button asChild variant="outline" size="icon">
               <Link to="/profile" aria-label="Your profile" title="Your profile"><UserRound className="size-4" /></Link>
             </Button>

@@ -52,3 +52,4 @@ use the editor.
 
 - Found items move `available` → `claimed` (ownership verified, handover pending) → `returned` (the verified owner confirms collection via `markReturned`); the Returned stat counts only `returned`, and the rule lives in `canMarkReturned`. Why: verification alone does not prove the handover happened.
 - Report contacts are optional but must pass `contactProblem` (email or 7–15 digit phone) in both the form and the server validator. Why: one shared check keeps inline errors and server rejection consistent.
+- Help-page feedback is validated by `src/lib/feedback.ts`, saved server-side with the admin client into `feedback_submissions` (no visitor grants or policies) and capped per visitor per hour; it sends no email. Why: a public form must not expose other people's messages or become a spam channel.

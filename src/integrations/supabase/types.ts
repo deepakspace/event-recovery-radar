@@ -39,6 +39,34 @@ export type Database = {
         }
         Relationships: []
       }
+      feedback_submissions: {
+        Row: {
+          client_id: string
+          contact: string | null
+          created_at: string
+          id: string
+          message: string
+          topic: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          contact?: string | null
+          created_at?: string
+          id?: string
+          message: string
+          topic: string
+        }
+        Update: {
+          client_id?: string
+          contact?: string | null
+          created_at?: string
+          id?: string
+          message?: string
+          topic?: string
+        }
+        Relationships: []
+      }
       found_item_secrets: {
         Row: {
           distinctive_marks: string[]
