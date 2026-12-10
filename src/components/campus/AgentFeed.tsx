@@ -1,0 +1,96 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Activity, Eye, Handshake, Radar, ShieldCheck, type LucideIcon } from "lucide-react";
+import { useEffect, useRef } from "react";
+
+import { agentLogsQuery } from "@/lib/campus.queries";
+import { cn } from "@/lib/utils";
+
+const AGENTS: { name: string; short: string; icon: LucideIcon; text: string; bg: string }[] = [
+  { name: "Vision Agent", short: "Vision", icon: Eye, text: "text-agent-vision", bg: "bg-agent-vision" },
+  { name: "Matcher Agent", short: "Matcher", icon: Radar, text: "text-agent-matcher", bg: "bg-agent-matcher" },
+  { name: "Verifier Agent", short: "Verifier", icon: ShieldCheck, text: "text-agent-verifier", bg: "bg-agent-verifier" },
+  { name: "Coordinator Agent", short: "Coordinator", icon: Handshake, text: "text-agent-coordinator", bg: "bg-agent-coordinator" },
+];
+
+const STATUS: Record<string, { label: string; cls: string }> = {
+  running: { label: "RUNNING", cls: "border-feed-border text-feed-muted" },
+  success: { label: "DONE", cls: "border-agent-coordinator/50 text-agent-coordinator" },
+  warn: { label: "NOTE", cls: "border-agent-matcher/50 text-agent-matcher" },
+  error: { label: "BLOCKED", cls: "border-agent-verifier/60 text-agent-verifier" },
+};
+
+export function AgentFeed() {
+  const { data: logs } = useSuspenseQuery(agentLogsQuery);
+  const scroller = useRef<HTMLDivElement>(null);
+  const last = logs[logs.length - 1];
+  const activeAgent = last?.status === "running" ? last.agent : null;
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [logs.length]);
+
+  return (
+    <aside
+      aria-label="Admin live agent feed"
+      className="flex h-[32rem] flex-col overflow-hidden rounded-2xl border border-feed-border bg-feed text-feed-foreground shadow-card lg:h-[calc(100vh-7rem)]"
+    >
+      <div className="border-b border-feed-border px-4 py-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <Activity className="size-4 text-agent-coordinator" aria-hidden />
+            Admin · Live Agent Feed
+          </h2>
+          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-feed-muted">
+            <span className="size-1.5 animate-pulse rounded-full bg-agent-coordinator" />
+            live
+          </span>
+        </div>
+        <ol className="mt-3 grid grid-cols-4 gap-1.5">
+          {AGENTS.map((a, i) => {
+            const active = activeAgent === a.name;
+            return (
+              <li
+                key={a.name}
+                className={cn(
+                  "rounded-lg border px-1.5 py-2 text-center transition-colors",
+                  active ? "border-feed-foreground/40 bg-feed-foreground/10" : "border-feed-border",
+                )}
+              >
+                <a.icon className={cn("mx-auto size-4", a.text, active && "animate-pulse")} aria-hidden />
+                <p className="mt-1 truncate font-mono text-[10px] text-feed-muted">
+                  {i + 1}. {a.short}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <div ref={scroller} role="log" aria-live="polite" className="flex-1 space-y-2.5 overflow-y-auto px-4 py-3">
+        {logs.length === 0 ? (
+          <p className="font-mono text-xs leading-relaxed text-feed-muted">
+            Agents are idle. Report a lost or found item and watch them collaborate here, step by step.
+          </p>
+        ) : (
+          logs.map((l) => {
+            const agent = AGENTS.find((a) => a.name === l.agent);
+            const st = STATUS[l.status] ?? STATUS["success"];
+            return (
+              <div key={l.id} className="animate-feed-in font-mono text-xs leading-relaxed">
+                <div className="flex items-center gap-2">
+                  <span className={cn("size-1.5 shrink-0 rounded-full", agent?.bg ?? "bg-feed-muted")} />
+                  <span className={cn("font-medium", agent?.text ?? "text-feed-foreground")}>[{l.agent}]</span>
+                  <span className={cn("ml-auto shrink-0 rounded border px-1 py-px text-[9px] tracking-wider", st?.cls)}>
+                    {st?.label}
+                  </span>
+                </div>
+                <p className="mt-0.5 pl-3.5 text-feed-foreground/90">{l.message}</p>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </aside>
+  );
+}

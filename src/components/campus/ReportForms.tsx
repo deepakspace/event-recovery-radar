@@ -1,0 +1,253 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Camera, Loader2, Lock, SearchX, Sparkles, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { LOCATIONS } from "@/lib/campus";
+import { submitFound, submitLost } from "@/lib/campus.functions";
+import { fileToJpegDataUrl } from "@/lib/image";
+
+import { toLocalInputValue } from "./bits";
+
+function PhotoPicker({ value, onChange, required }: { value: string | null; onChange: (v: string | null) => void; required: boolean }) {
+  const input = useRef<HTMLInputElement>(null);
+  const id = useId();
+  return (
+    <div>
+      <Label htmlFor={id}>Photo {required ? "" : "(optional)"}</Label>
+      <input
+        id={id}
+        ref={input}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          try {
+            onChange(await fileToJpegDataUrl(file));
+          } catch {
+            toast.error("That photo could not be read. Please try another image.");
+          }
+        }}
+      />
+      {value ? (
+        <div className="relative mt-1.5 overflow-hidden rounded-xl border border-border">
+          <img src={value} alt="Selected item" className="h-44 w-full object-cover" />
+          <Button
+            type="button"
+            size="icon"
+            variant="secondary"
+            className="absolute right-2 top-2 size-8"
+            onClick={() => onChange(null)}
+            aria-label="Remove photo"
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          className="mt-1.5 flex h-44 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-input bg-muted/50 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+        >
+          <Camera className="size-6" aria-hidden />
+          Tap to add a photo of the item
+        </button>
+      )}
+    </div>
+  );
+}
+
+function useNowInput(): [string, (v: string) => void] {
+  const [v, setV] = useState("");
+  useEffect(() => setV(toLocalInputValue(new Date())), []);
+  return [v, setV];
+}
+
+function SharedFields(props: {
+  location: string;
+  setLocation: (v: string) => void;
+  when: string;
+  setWhen: (v: string) => void;
+  whenLabel: string;
+  name: string;
+  setName: (v: string) => void;
+  contact: string;
+  setContact: (v: string) => void;
+}) {
+  const ids = { loc: useId(), when: useId(), name: useId(), contact: useId() };
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div>
+        <Label htmlFor={ids.loc}>Location</Label>
+        <Select value={props.location} onValueChange={props.setLocation}>
+          <SelectTrigger id={ids.loc} className="mt-1.5">
+            <SelectValue placeholder="Choose a place" />
+          </SelectTrigger>
+          <SelectContent>
+            {LOCATIONS.map((l) => (
+              <SelectItem key={l} value={l}>
+                {l}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div>
+        <Label htmlFor={ids.when}>{props.whenLabel}</Label>
+        <Input id={ids.when} type="datetime-local" className="mt-1.5" value={props.when} onChange={(e) => props.setWhen(e.target.value)} required />
+      </div>
+      <div>
+        <Label htmlFor={ids.name}>Your name</Label>
+        <Input id={ids.name} className="mt-1.5" value={props.name} onChange={(e) => props.setName(e.target.value)} placeholder="e.g. Riya Kapoor" maxLength={100} />
+      </div>
+      <div>
+        <Label htmlFor={ids.contact}>Email or phone</Label>
+        <Input id={ids.contact} className="mt-1.5" value={props.contact} onChange={(e) => props.setContact(e.target.value)} placeholder="For match alerts" maxLength={100} />
+      </div>
+    </div>
+  );
+}
+
+export function FoundForm({ clientId }: { clientId: string | null }) {
+  const qc = useQueryClient();
+  const send = useServerFn(submitFound);
+  const [image, setImage] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  const [location, setLocation] = useState("");
+  const [when, setWhen] = useNowInput();
+  const [name, setName] = useState("");
+  const [contact, setContact] = useState("");
+  const [done, setDone] = useState<{ title: string; alerts: number } | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: send,
+    onSuccess: (res) => {
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      setDone({ title: res.data.item.title, alerts: res.data.alerts });
+      setImage(null);
+      setNote("");
+      void qc.invalidateQueries({ queryKey: ["found-items"] });
+      void qc.invalidateQueries({ queryKey: ["agent-logs"] });
+    },
+    onError: () => toast.error("Could not reach the agents. Please try again."),
+  });
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!clientId) return;
+    if (!image) return void toast.error("Please add a photo of the item you found.");
+    if (!location) return void toast.error("Please choose where you found it.");
+    setDone(null);
+    mutation.mutate({
+      data: { clientId, image, note, location, foundAt: new Date(when).toISOString(), finderName: name, finderContact: contact },
+    });
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <PhotoPicker value={image} onChange={setImage} required />
+      <div>
+        <Label htmlFor="found-note">Short note (optional)</Label>
+        <Textarea id="found-note" className="mt-1.5" rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={600} placeholder="e.g. Left on a table near the window" />
+      </div>
+      <SharedFields location={location} setLocation={setLocation} when={when} setWhen={setWhen} whenLabel="When you found it" name={name} setName={setName} contact={contact} setContact={setContact} />
+      <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending || !clientId}>
+        {mutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
+        {mutation.isPending ? "Agents are inspecting the photo…" : "Submit found item"}
+      </Button>
+      {done && (
+        <div role="status" className="flex gap-3 rounded-xl border border-success/30 bg-success/10 p-4 text-sm">
+          <Lock className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+          <p>
+            <span className="font-semibold">“{done.title}” is now listed.</span> Your photo is sealed and 2 secret questions were created that only the real owner can answer.
+            {done.alerts === 1 ? " 1 person who reported a similar loss was alerted." : done.alerts > 1 ? ` ${done.alerts} people who reported a similar loss were alerted.` : ""}
+          </p>
+        </div>
+      )}
+    </form>
+  );
+}
+
+export function LostForm({ clientId }: { clientId: string | null }) {
+  const qc = useQueryClient();
+  const send = useServerFn(submitLost);
+  const [image, setImage] = useState<string | null>(null);
+  const [description, setDescription] = useState("");
+  const [location, setLocation] = useState("");
+  const [when, setWhen] = useNowInput();
+  const [name, setName] = useState("");
+  const [contact, setContact] = useState("");
+  const [noMatch, setNoMatch] = useState(false);
+
+  const mutation = useMutation({
+    mutationFn: send,
+    onSuccess: (res) => {
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      const top = res.data.matches[0];
+      setNoMatch(!top);
+      if (top) toast.success(`${top.confidence}% match found: ${top.item.title}`);
+      setImage(null);
+      setDescription("");
+      void qc.invalidateQueries({ queryKey: ["my-cases"] });
+      void qc.invalidateQueries({ queryKey: ["agent-logs"] });
+    },
+    onError: () => toast.error("Could not reach the agents. Please try again."),
+  });
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!clientId) return;
+    if (!image && description.trim().length < 5) return void toast.error("Add a photo or describe what you lost.");
+    if (!location) return void toast.error("Please choose where you last had it.");
+    setNoMatch(false);
+    mutation.mutate({
+      data: { clientId, image, description, location, lostAt: new Date(when).toISOString(), ownerName: name, ownerContact: contact },
+    });
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <div>
+        <Label htmlFor="lost-description">What did you lose?</Label>
+        <Textarea
+          id="lost-description"
+          className="mt-1.5"
+          rows={3}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          maxLength={800}
+          placeholder="e.g. Black boAt earbuds case, I left it on a canteen table after lunch"
+        />
+      </div>
+      <PhotoPicker value={image} onChange={setImage} required={false} />
+      <SharedFields location={location} setLocation={setLocation} when={when} setWhen={setWhen} whenLabel="When you last had it" name={name} setName={setName} contact={contact} setContact={setContact} />
+      <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending || !clientId}>
+        {mutation.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
+        {mutation.isPending ? "Agents are searching found items…" : "Find my item"}
+      </Button>
+      {noMatch && (
+        <div role="status" className="flex gap-3 rounded-xl border border-border bg-muted p-4 text-sm">
+          <SearchX className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <p>
+            <span className="font-semibold">No confident match yet.</span> Your report stays open — the Matcher Agent re-checks it every time someone hands in a new item and will alert you here.
+          </p>
+        </div>
+      )}
+    </form>
+  );
+}

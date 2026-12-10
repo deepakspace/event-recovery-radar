@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All agent logic (LLM calls, matching, grading, handover) lives in `src/lib/agents.server.ts`; `src/lib/campus.functions.ts` only validates input and calls it. Why: secrets and expected answers must never reach the browser bundle.
+- Shared rules and thresholds (match threshold, attempt limit, verdict) live in `src/lib/campus.ts` and are covered by `src/test/campus-rules.test.ts`. Why: one tested source for both server and UI.
+- Hidden item data (photo, distinctive marks, secret questions, finder contact) stays in `found_item_secrets`, which has no browser access; only server code using the admin client reads it, and private fields are returned only for a verified match owned by the caller's client id. Why: anti-fraud.
+- There is no sign-in: visitors are identified by a random id kept in the browser (`useClientId`), and server functions scope reports, matches and alerts to it. Why: zero-friction hackathon demo.
+- Agent log messages are publicly readable; never put hidden details or answers in them. Why: the feed is shown to everyone.
+- Model calls use `@lovable.dev/ai-gateway` streaming with JSON-schema output, validated with zod. Why: buffered calls can outlast request timeouts.
