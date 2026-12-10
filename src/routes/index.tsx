@@ -38,6 +38,13 @@ const STEPS = [
   { icon: Handshake, name: "Coordinator", text: "Plans the handover", cls: "text-agent-coordinator" },
 ] as const;
 
+const WORKFLOW = [
+  { title: "Report it", text: "Choose I Lost Something or I Found Something, add a photo or a short description, the place and the time." },
+  { title: "Agents find a match", text: "Your report is read and compared with every other report. Likely matches appear under Your matches with a score." },
+  { title: "Prove it's yours", text: "Tap Verify ownership and answer 2 secret questions about hidden details. You get 3 attempts." },
+  { title: "Collect and confirm", text: "Once verified you see the photo and a safe meeting spot and time. Collect the item, then tap Mark as returned." },
+] as const;
+
 export const Route = createFileRoute("/")({
   validateSearch: searchSchema,
   head: () => ({
@@ -119,6 +126,26 @@ function Index() {
                     {i + 1}. {s.name}
                   </p>
                   <p className="text-xs text-hero-muted">{s.text}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section aria-labelledby="workflow-heading" className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+            <h2 id="workflow-heading" className="text-xl font-semibold">
+              How it works
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">Four steps from report to return. No sign-in needed.</p>
+            <ol className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {WORKFLOW.map((w, i) => (
+                <li key={w.title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-xl border border-border bg-muted/40 p-3">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold">{w.title}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{w.text}</p>
+                  </div>
                 </li>
               ))}
             </ol>
