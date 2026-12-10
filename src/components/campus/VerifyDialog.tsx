@@ -203,7 +203,13 @@ export function VerifyDialog({
           )}
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-5" role="log" aria-live="polite">
+        <div
+          className="min-h-0 flex-1 space-y-3 overflow-y-auto p-5"
+          role="log"
+          aria-live="polite"
+          aria-label="Verification conversation"
+          tabIndex={0}
+        >
           {msgs.map((m, i) => (
             <div key={i} className={cn("flex", m.from === "you" ? "justify-end" : "justify-start")}>
               <p

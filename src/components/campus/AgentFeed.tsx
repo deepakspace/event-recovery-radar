@@ -149,6 +149,8 @@ export function AgentFeed({ clientId }: { clientId: string | null }) {
         ref={scroller}
         role="log"
         aria-live="polite"
+        aria-label="Live agent activity"
+        tabIndex={0}
         className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-3"
       >
         {logs.length === 0 ? (

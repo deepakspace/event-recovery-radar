@@ -250,6 +250,8 @@ function Community() {
             ref={listRef}
             role="log"
             aria-live="polite"
+            aria-label="Chat messages"
+            tabIndex={0}
             className="h-[50vh] min-h-64 space-y-3 overflow-y-auto p-3 sm:p-4"
           >
             {!clientId || messages.isPending ? (

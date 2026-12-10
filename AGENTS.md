@@ -35,7 +35,7 @@ use the editor.
 
 - Visitor profile details are validated and stored only in browser storage, read after hydration, and used as editable report defaults; they never establish identity or permissions. Why: preserve the no-sign-in flow without implying an authenticated account.
 
-- All agent logic (LLM calls, matching, grading, handover) lives in `src/lib/agents.server.ts`; `src/lib/campus.functions.ts` only validates input and calls it. Why: secrets and expected answers must never reach the browser bundle.
+- All agent logic (LLM calls, matching, grading, handover) lives in `src/lib/agents.server.ts`; `src/lib/campus.functions.ts` only validates input (schemas in `report-schemas.ts`) and calls it. Why: secrets and expected answers must never reach the browser bundle.
 - Shared rules and thresholds (match threshold, attempt limit, verdict) live in `src/lib/campus.ts` and are covered by `src/test/campus-rules.test.ts`. Why: one tested source for both server and UI.
 - Hidden item data (photo, distinctive marks, secret questions, finder contact) stays in `found_item_secrets`, which has no browser access; only server code using the admin client reads it, and private fields are returned only for a verified match owned by the caller's client id. Why: anti-fraud.
 - There is no sign-in: visitors are identified by a random id kept in the browser (`useClientId`), and server functions scope reports, matches and alerts to it. Why: zero-friction hackathon demo.

@@ -419,7 +419,7 @@ function FoundBrowser({ items }: { items: PublicFoundItem[] }) {
                   variant="outline"
                   className={
                     it.status === "available"
-                      ? "border-accent bg-accent/20 text-accent-foreground"
+                      ? "border-accent bg-accent/20 text-accent"
                       : it.status === "returned"
                         ? "border-success/40 bg-success/10 text-success"
                         : "border-border bg-muted text-muted-foreground"
