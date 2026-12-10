@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { Clock, Eye, Handshake, Lock, MapPin, Radar, Search, ShieldCheck } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Clock, Eye, Handshake, Lock, MapPin, Radar, Search, ShieldCheck, UserRound } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -12,6 +12,7 @@ import { NotificationsBell } from "@/components/campus/NotificationsBell";
 import { FoundForm, LostForm } from "@/components/campus/ReportForms";
 import { VerifyDialog } from "@/components/campus/VerifyDialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -91,6 +92,9 @@ function Index() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <Button asChild variant="outline" size="icon">
+              <Link to="/profile" aria-label="Your profile" title="Your profile"><UserRound className="size-4" /></Link>
+            </Button>
             <NotificationsBell notes={notes} loaded={cases.isSuccess} />
           </div>
         </div>

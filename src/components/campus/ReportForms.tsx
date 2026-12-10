@@ -13,6 +13,7 @@ import { LOCATIONS } from "@/lib/campus";
 import { submitFound, submitLost } from "@/lib/campus.functions";
 import { fileToJpegDataUrl } from "@/lib/image";
 import { confirmationMessage, type ConfirmationStatus } from "@/lib/report-confirmation";
+import { useVisitorProfile } from "@/hooks/use-visitor-profile";
 
 import { toLocalInputValue } from "./bits";
 
@@ -84,6 +85,13 @@ function SharedFields(props: {
   setContact: (v: string) => void;
 }) {
   const ids = { loc: useId(), when: useId(), name: useId(), contact: useId() };
+  const { profile, ready } = useVisitorProfile();
+  const { setName, setContact } = props;
+  useEffect(() => {
+    if (!ready) return;
+    setName(profile.name);
+    setContact(profile.email || profile.phone);
+  }, [ready, profile, setName, setContact]);
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
