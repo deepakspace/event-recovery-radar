@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, Save, UserRound } from "lucide-react";
+import { ArrowLeft, Check, Pencil, Save, UserRound, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { CursorLight } from "@/components/campus/CursorLight";
@@ -27,6 +27,8 @@ function Profile() {
   const { profile, ready, saveProfile } = useVisitorProfile();
   const [draft, setDraft] = useState(EMPTY_PROFILE);
   const [saved, setSaved] = useState(false);
+  const [editing, setEditing] = useState<boolean | null>(null);
+  const showForm = editing ?? !(profile.name || profile.email || profile.phone);
   useEffect(() => { if (ready) setDraft(profile); }, [ready, profile]);
   const initials = profile.name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
   function submit(event: FormEvent) {
@@ -36,6 +38,7 @@ function Profile() {
     try {
       saveProfile(result.data);
       setSaved(true);
+      setEditing(false);
     } catch {
       toast.error("Your browser could not save these details. Please allow browser storage and try again.");
     }
@@ -65,7 +68,7 @@ function Profile() {
             </div>
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Saved on this browser only. No sign-in required.</p>
           </aside>
-          <form onSubmit={submit} className="min-w-0 space-y-5">
+          {!ready ? <p className="text-sm text-muted-foreground">Loading profile…</p> : showForm ? <form onSubmit={submit} className="min-w-0 space-y-5">
             <div>
               <Label htmlFor="profile-name">Full name</Label>
               <Input id="profile-name" autoComplete="name" maxLength={100} className="mt-2 h-12 bg-card focus-visible:border-primary" value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); setSaved(false); }} />
@@ -80,9 +83,24 @@ function Profile() {
             </div>
             <div className="grid gap-3 border-t border-border pt-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
               <Button type="submit" className="h-12 w-full sm:w-auto" disabled={!ready}><Save /> Save profile</Button>
+              {editing === true && <Button type="button" variant="outline" className="h-12 w-full sm:w-auto sm:justify-self-start" onClick={() => { setDraft(profile); setEditing(false); }}><X /> Cancel</Button>}
+            </div>
+          </form> : <section aria-label="Saved profile" className="min-w-0 space-y-5">
+            <dl className="divide-y divide-border">
+              {[
+                { label: "Full name", value: profile.name },
+                { label: "Email address", value: profile.email },
+                { label: "Phone number", value: profile.phone },
+              ].map((field) => <div key={field.label} className="py-4 first:pt-0">
+                <dt className="text-sm text-muted-foreground">{field.label}</dt>
+                <dd className="mt-2 break-words text-base font-medium">{field.value || "Not added"}</dd>
+              </div>)}
+            </dl>
+            <div className="grid gap-3 border-t border-border pt-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
+              <Button type="button" className="h-12 w-full sm:w-auto" onClick={() => { setDraft(profile); setSaved(false); setEditing(true); }}><Pencil /> Edit profile</Button>
               <p role="status" className="flex min-h-5 min-w-0 items-center justify-center gap-2 text-sm text-success sm:justify-start">{saved && <><Check className="size-4 shrink-0" />Profile saved</>}</p>
             </div>
-          </form>
+          </section>}
         </div>
       </main>
     </div>
