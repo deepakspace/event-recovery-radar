@@ -3,14 +3,15 @@ import { ArrowLeft, Check, Pencil, Save, UserRound, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { CursorLight } from "@/components/campus/CursorLight";
+import { BrandLogo } from "@/components/campus/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useVisitorProfile } from "@/hooks/use-visitor-profile";
 import { EMPTY_PROFILE, profileSchema } from "@/lib/visitor-profile";
 
-const TITLE = "Your Profile — CampusTrace AI";
-const DESCRIPTION = "Manage your CampusTrace name and contact details for lost and found reports.";
+const TITLE = "Your Profile — FindLink";
+const DESCRIPTION = "Manage your FindLink name and contact details for lost and found reports.";
 export const Route = createFileRoute("/profile")({
   head: () => ({ meta: [
     { title: TITLE },
@@ -48,7 +49,7 @@ function Profile() {
       <CursorLight />
       <header className="border-b border-border bg-card/60">
         <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:flex sm:justify-between sm:px-6">
-          <span className="min-w-0 truncate font-display text-lg font-bold">CampusTrace AI</span>
+          <div className="flex min-w-0 items-center gap-3"><BrandLogo /><span className="truncate font-display text-lg font-bold">FindLink</span></div>
           <Button asChild variant="outline" size="icon" className="size-11 shrink-0"><Link to="/" aria-label="Back to lost and found" title="Back to lost and found"><ArrowLeft /></Link></Button>
         </div>
       </header>

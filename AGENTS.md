@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Render the shared BrandLogo in app headers and mirror its vector geometry in the favicon; keep legacy browser-storage keys unchanged when rebranding. Why: consistent branding without losing saved visitor data.
+
 - Visitor profile details are validated and stored only in browser storage, read after hydration, and used as editable report defaults; they never establish identity or permissions. Why: preserve the no-sign-in flow without implying an authenticated account.
 
 - All agent logic (LLM calls, matching, grading, handover) lives in `src/lib/agents.server.ts`; `src/lib/campus.functions.ts` only validates input and calls it. Why: secrets and expected answers must never reach the browser bundle.

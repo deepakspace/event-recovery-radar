@@ -727,7 +727,7 @@ Do not include any personal contact details.`,
   const rows: Database["public"]["Tables"]["notifications"]["Insert"][] = [
     { client_id: report.client_id, match_id: match.id, channel: "in_app", recipient: report.owner_name, title: `Verified! ${item.title} is yours`, body: `${meet}. ${handover.instructions}` },
     { client_id: report.client_id, match_id: match.id, channel: "email", recipient: report.owner_contact || report.owner_name, title: plan.email_subject, body: plan.email_body },
-    { client_id: report.client_id, match_id: match.id, channel: "sms", recipient: report.owner_contact || report.owner_name, title: "CampusTrace", body: plan.sms_body },
+    { client_id: report.client_id, match_id: match.id, channel: "sms", recipient: report.owner_contact || report.owner_name, title: "FindLink", body: plan.sms_body },
   ];
   if (secret.finder_client_id) {
     rows.push({ client_id: secret.finder_client_id, match_id: match.id, channel: "in_app", recipient: secret.finder_name, title: `Owner verified for the ${item.title} you found`, body: `${meet} to hand it over. Thank you for returning it!` });

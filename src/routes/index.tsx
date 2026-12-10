@@ -5,6 +5,7 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { AgentFeed } from "@/components/campus/AgentFeed";
+import { BrandLogo } from "@/components/campus/BrandLogo";
 import { CursorLight } from "@/components/campus/CursorLight";
 import { CategoryIcon, TimeAgo } from "@/components/campus/bits";
 import { MatchCard } from "@/components/campus/MatchCard";
@@ -20,7 +21,7 @@ import { LOCATIONS, type PublicFoundItem } from "@/lib/campus";
 import { useClientId } from "@/hooks/use-client-id";
 import { agentLogsQuery, foundItemsQuery, myCasesQuery, statsQuery } from "@/lib/campus.queries";
 
-const TITLE = "CampusTrace AI — Lost & Found Detective";
+const TITLE = "FindLink — AI Lost & Found";
 const DESCRIPTION =
   "Report a lost or found item on campus. Four AI agents match it, verify the real owner with secret questions and arrange a safe handover.";
 
@@ -59,7 +60,7 @@ export const Route = createFileRoute("/")({
   component: Index,
   errorComponent: () => (
     <div className="flex min-h-screen items-center justify-center p-6 text-center text-sm text-muted-foreground">
-      CampusTrace could not load right now. Please refresh the page.
+      FindLink could not load right now. Please refresh the page.
     </div>
   ),
   notFoundComponent: () => <div className="p-6 text-center text-sm text-muted-foreground">Page not found.</div>,
@@ -83,12 +84,10 @@ function Index() {
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-primary-foreground">
-              <Search className="size-5" aria-hidden />
-            </span>
+            <BrandLogo />
             <div className="min-w-0">
-              <p className="truncate font-display text-lg font-bold leading-tight">CampusTrace AI</p>
-              <p className="truncate text-xs text-muted-foreground">The Lost &amp; Found Detective · 4 AI agents</p>
+              <p className="truncate font-display text-lg font-bold leading-tight">FindLink</p>
+              <p className="truncate text-xs text-muted-foreground">Lost &amp; found · Connected by AI</p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
