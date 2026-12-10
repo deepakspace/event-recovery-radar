@@ -4,7 +4,7 @@ export type EmailSetupState = "not_configured" | "pending" | "active" | "needs_a
 export const EMAIL_SETUP = {
   state: "pending",
   domain: "notify.srptech.com",
-  checkedAt: "2026-12-10T06:05:26Z",
+  checkedAt: "2026-12-10T06:38:04Z",
 } satisfies { state: EmailSetupState; domain: string | null; checkedAt: string };
 
 export function emailSetupState(state: EmailSetupState, domain: string | null): EmailSetupState {
